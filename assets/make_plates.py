@@ -33,9 +33,9 @@ W = 1000
 
 THEMES = {
     "light": dict(ink="#23224A", muted="#66648C", accent="#7A3D12", accent2="#B0672E", blue="#4B5AA0",
-                  rule="#CBC9DD", faint="#F4F3F9", tint="#F3E6EC", soft="#E6E5F1"),
+                  rule="#CBC9DD", faint="#F4F3F9", tint="#F3E6EC", soft="#E6E5F1", bg="#FFFFFF"),
     "dark": dict(ink="#E7E6F6", muted="#A3A1C6", accent="#D9975E", accent2="#E8B98A", blue="#8E9BE2",
-                 rule="#4A4870", faint="#1F1D38", tint="#3B3150", soft="#2E2B4C"),
+                 rule="#4A4870", faint="#1F1D38", tint="#3B3150", soft="#2E2B4C", bg="#0D1117"),
 }
 
 # ----------------------------------------------------------------------------- fonts
@@ -253,7 +253,10 @@ class Plate:
             for k, v in cols.items():
                 out = out.replace(f"@{k}@", v)
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {self.h}" width="{W}" height="{self.h}" '
-                   f'role="img"><title>{escape(self.title)}</title><defs><style>{css}</style></defs>\n{out}\n</svg>\n')
+                   f'role="img"><title>{escape(self.title)}</title><defs><style>{css}</style></defs>\n'
+                   # opaque background: GitHub picks the variant from the browser's colour preference, not its own
+                   # appearance setting, so a plate must stay readable on either page colour
+                   f'<rect width="{W}" height="{self.h}" fill="{cols["bg"]}"/>\n{out}\n</svg>\n')
             with open(os.path.join(ASSETS, f"{self.name}-{theme}.svg"), "w", encoding="utf-8") as fh:
                 fh.write(svg)
         print(f"{self.name}: {len(body) // 1024} KB body")
