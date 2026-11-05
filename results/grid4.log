@@ -1,0 +1,5 @@
+0 CNN FA=0.000 det=0.000 | TF FA=0.000 det=0.000 | synth maxFA(null)=0.000 shift5 power=0.000
+5 CNN FA=0.000 det=0.017 | TF FA=0.400 det=0.167 | synth maxFA(null)=0.633 shift5 power=0.000
+10 CNN FA=0.000 det=0.000 | TF FA=0.400 det=0.200 | synth maxFA(null)=1.000 shift5 power=0.000
+20 CNN FA=0.050 det=0.050 | TF FA=0.250 det=0.233 | synth maxFA(null)=1.000 shift5 power=0.000
+30 CNN FA=0.025 det=0.050 | TF FA=0.700 det=0.333 | synth maxFA(null)=1.000 shift5 power=0.000

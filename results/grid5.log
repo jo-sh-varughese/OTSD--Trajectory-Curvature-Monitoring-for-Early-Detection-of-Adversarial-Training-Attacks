@@ -1,0 +1,12 @@
+sr 0.5 4.0 CNN FA/det=0.000/0.067 TF=0.250/0.233 MNcal=0.000/0.017 | synth maxFA=0.000 shift5=0.000
+sr 0.5 6.0 CNN FA/det=0.075/0.167 TF=0.400/0.233 MNcal=0.000/0.017 | synth maxFA=0.000 shift5=0.000
+sr 1.0 4.0 CNN FA/det=0.350/0.333 TF=0.650/0.467 MNcal=0.033/0.100 | synth maxFA=0.050 shift5=0.017
+sr 1.0 6.0 CNN FA/det=0.475/0.367 TF=1.000/0.567 MNcal=0.067/0.167 | synth maxFA=0.067 shift5=0.017
+sr 2.0 4.0 CNN FA/det=0.700/0.617 TF=0.800/0.600 MNcal=0.100/0.300 | synth maxFA=0.233 shift5=0.183
+sr 2.0 6.0 CNN FA/det=0.700/0.650 TF=1.000/0.633 MNcal=0.133/0.333 | synth maxFA=0.267 shift5=0.217
+cumulative 0.5 4.0 CNN FA/det=0.075/0.000 TF=0.050/0.033 MNcal=0.000/0.000 | synth maxFA=0.000 shift5=0.000
+cumulative 0.5 6.0 CNN FA/det=0.075/0.000 TF=0.000/0.000 MNcal=0.000/0.000 | synth maxFA=0.000 shift5=0.000
+cumulative 1.0 4.0 CNN FA/det=0.100/0.000 TF=0.050/0.000 MNcal=0.000/0.000 | synth maxFA=0.033 shift5=0.000
+cumulative 1.0 6.0 CNN FA/det=0.175/0.000 TF=0.000/0.000 MNcal=0.000/0.000 | synth maxFA=0.067 shift5=0.000
+cumulative 2.0 4.0 CNN FA/det=0.175/0.000 TF=0.050/0.000 MNcal=0.000/0.000 | synth maxFA=0.050 shift5=0.000
+cumulative 2.0 6.0 CNN FA/det=0.200/0.000 TF=0.000/0.000 MNcal=0.000/0.000 | synth maxFA=0.067 shift5=0.000

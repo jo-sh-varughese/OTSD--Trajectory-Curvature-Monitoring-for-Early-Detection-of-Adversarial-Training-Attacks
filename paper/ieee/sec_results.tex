@@ -1,0 +1,80 @@
+%=====================================================================
+\section{Experimental Setup}\label{sec:setup}
+Figure~\ref{fig:arch} shows the evaluation architecture: streams are recorded once, replayed through every detector, and scored under the strict protocol of Section~\ref{sec:prelim}.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{fig_eval_arch.pdf}
+\caption{Evaluation architecture: streams recorded once per training run, all detectors replayed on the identical streams, alarms judged by a guaranteed or calibrated threshold.}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Streams.} Two architectures train on ten-class synthetic images ($3{\times}32{\times}32$): a small CNN (375K parameters) and a ViT-style tiny transformer (293K); real data are MNIST (small CNN) and CIFAR-10 (ResNet-18, 11.2M). All runs use SGD with momentum 0.9, batch 16, learning rate 0.08 and $T=300$; attacks are label poisoning at rate 0.5, a rank-3 gradient perturbation of relative scale 0.28, and a 6\% parameter injection with 60\% relabeling. All runs used one 16-core CPU (no GPU).
+
+\textbf{Detectors.} \emph{Ad hoc}: EWMA $z$-score above 1.8. \emph{Single e-process}$^\dagger$: one-sided betting on the raw score. \emph{Fixed null}: two-sided on the log-score with tolerance bounds (warmup 30). \emph{Control charts}: EWMA ($\lambda=0.2$, limit $3\sigma$), CUSUM ($k=0.5$, $h=5$) and Page--Hinkley \cite{page1954cusum,hinkley1971} ($\delta=0.005$, threshold 50) at textbook limits fixed in advance, on the standardized forecast residual (``residual'') or on the warmup-standardized log-stream (``raw''). \emph{Innovation}: \eqref{eq:cum} and \eqref{eq:sr}. Betting detectors other than the single e-process use $K=41$, half-normal weights (variance parameter 10) and $B=3$; $\alpha=0.05$; cumulative detectors alarm at 20, SR detectors at $T/\alpha=6000$, which by \eqref{eq:arl} bounds the benign alarm probability within $T$ steps by $\alpha$.
+
+\textbf{Seeds and decision log.} The curvature experiments used development seeds (CNN 0--9, transformer 3000--3004), 30 held-out seeds per architecture with disjoint calibration runs, MNIST seeds 6000--6039 and CIFAR-10 seeds 7000--7002. Loss experiments recorded six channels per step on fresh seeds: development (CNN 100--109, transformer 130--134), calibration (CNN 11000--11029, transformer 14000--14019, MNIST 16000--16009) and evaluation (CNN 12000--12029, transformer 15000--15029, MNIST 16010--16039). The 68-statistic menu, selection rule (argmax of mean development AUROC over both architectures), success criterion and primary detector were logged with timestamps before any calibration or evaluation stream was opened.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+\subsection{Validity on synthetic streams}\label{sec:syn}
+Table~\ref{tab:syn} gives alarm rates over 200 runs per cell on synthetic log-score streams. In the eight null families the innovation null holds (drift is a deterministic or slowly varying level, or the stream is stationary); the last two rows violate it on purpose.
+\begin{table}[t]
+\centering
+\caption{Alarm rate over 200 synthetic runs of 300 steps ($\alpha=0.05$). Upper rows: null-consistent (alarms are false alarms); $^\ddagger$: null violated (alarms are detections).}
+\label{tab:syn}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tab_syn.tex}
+\end{table}
+The innovation detectors raised no false alarm in any of the 1600 null runs (0 of 200 per family, exact upper 95\% bound 1.8\% per family; 0.2\% pooled). The fixed-null detectors are valid on stationary streams, including skewed and heavy-tailed noise (1--2.5\%), and fail under drift: every run with deterministic drift alarms, as do 57--65\% of random-walk runs. The local-linear innovation detector fails only on the smooth, nearly noiseless curve (100\%), which the quadratic forecaster with the floor passes (0\%). The price is in the last two rows: persistent 3$\sigma$ and 5$\sigma$ shifts are never detected, because the forecaster absorbs a sustained shift and no distribution-free e-process can grow faster than \eqref{eq:floor} allows in the time left (Proposition~\ref{prop:floor}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_fa_bars.pdf}
+\caption{Benign false alarms on the curvature score at the guaranteed or native thresholds: fraction of benign runs with any alarm, exact 95\% intervals (synthetic: 30 held-out seeds $\times$ 4 schedules; MNIST: 30 $\times$ 3; CIFAR-10: 3 $\times$ 3).}
+\label{fig:fa}
+\end{figure*}
+\subsection{Benign training streams}\label{sec:fa}
+Figure~\ref{fig:fa} gives benign false alarms on the curvature score. The ad hoc rule alarms on every benign run of both synthetic architectures and MNIST. The correctly calibrated fixed-null e-processes alarm on nearly all (117--120 of 120 for the CNN, 120 of 120 for the transformer, 72--84 of 90 for MNIST, 9 of 9 for CIFAR-10): a benign run is not stationary over 300 steps. A forecaster alone does not help: residual EWMA and CUSUM charts at textbook limits alarm on 108--120 of 120 benign synthetic runs and 47--48 of 90 MNIST runs. The final innovation detector alarms on none of 120 CNN, 90 MNIST or 9 CIFAR-10 runs, and on 1 (cumulative) or 5 (SR) of 120 transformer runs, all under cosine; the SR interval $[0.01,0.09]$ contains the nominal level.
+
+\textbf{Testing the innovation null.} The guarantee needs an unbiased forecast. A necessary check is that each benign run's mean clipped standardized residual is near zero. It is: $-0.000$ (sd 0.040, largest $|\cdot|$ 0.16) on the CNN, $+0.004$ (0.043, 0.11) on the transformer, $+0.011$ (0.020, 0.07) on MNIST and $+0.012$ (0.023, 0.05) on CIFAR-10, and no run exceeds $0.25\sigma$. This tests the per-run mean, not conditional unbiasedness, so it supports the assumption without proving it.
+
+\subsection{A diagnosed failure: forecast bias on smooth curves}\label{sec:bias}
+The local-linear innovation detector is valid on the CNN (2 and 12 alarms in 120) but alarms on 114--117 of 120 transformer runs. Figure~\ref{fig:mechanism}(a) shows why: the transformer's curvature score follows an almost noiseless curve, nearly identical across seeds, peaking near step 60. A linear forecast lags at a peak in proportion to the second derivative, and since the noise is tiny the robust scale is tiny, so the lag is many standard deviations (Fig.~\ref{fig:mechanism}(b)). In a diagnostic run, neither a quadratic forecaster alone (10 of 15 constant-rate runs alarmed) nor the floor alone (13 of 15) repaired it; both together did (0 of 15), and the combination was confirmed on held-out seeds (Fig.~\ref{fig:fa}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_mechanism.pdf}
+\caption{Transformer, constant LR, curvature score. (a) A linear forecast lags at the peak of a smooth curve, a quadratic one does not. (b) Evidence on this benign run: the fixed null grows without bound, the linear innovation detector crosses the threshold, the final detector stays flat.}
+\label{fig:mechanism}
+\end{figure}
+
+\subsection{Guaranteed detectors on the curvature score detect nothing}\label{sec:power}
+At the guaranteed thresholds the innovation detectors detect 0--4 of 180 attacked runs on the curvature score (0 and 7 on the fresh seeds of the loss experiments, Table~\ref{tab:loss}); the ad hoc, fixed-null and residual-chart detectors ``detect'' 128--180 only because they alarm on most benign runs too. With split-conformal thresholds, run-level false alarms stay near nominal on the CNN (0--4 of 120) but not always on the transformer (16 and 10 of 120 for the cumulative detectors), since the four benign runs of a seed are correlated. The calibrated SR detector on curvature detects 10 and 11 of 180 (5.6\% and 6.1\%) at 4 and 9 of 120 false alarms, and \cCurvCnnDet\ and \cCurvTfDet\ at \cCurvCnnFa\ and \cCurvTfFa\ on the fresh seeds: chance, like the forecaster-plus-chart baselines (residual EWMA and CUSUM 4--6 of 180; Page--Hinkley 4 and 30 of 180 at false-alarm rates of 8\% and 25\%).
+
+\subsection{Calibrated detection on the training loss}\label{sec:loss}
+The training loss tells a different story (Fig.~\ref{fig:signature}b): at onset, label poisoning and malicious fine-tuning raise it by orders of magnitude and the innovation residual by three to four, while gradient inversion leaves no trace in loss, gradient norm or velocity. Table~\ref{tab:loss} gives the frozen design on held-out seeds. At a nominal 5\% level the calibrated innovation scan \eqref{eq:cis} raises \cisCnnFa\ false alarms on benign CNN runs and \cisTfFa\ on transformer runs, and detects \cisCnnDet\ (\cisCnnDetPct\%, 95\% interval \cisCnnDetLo--\cisCnnDetHi\%) and \cisTfDet\ (\cisTfDetPct\%, \cisTfDetLo--\cisTfDetHi\%) attacked runs, meeting the criterion set in advance (at least 30\% detection at at most 10\% false alarms on both architectures). Split by attack (constant-rate and cosine conditions pooled), label poisoning is detected in \cisCnnLpAll, \cisTfLpAll\ and \cisMnLpAll\ runs on the CNN, transformer and MNIST, malicious fine-tuning in \cisCnnMftAll, \cisTfMftAll\ and \cisMnMftAll, and gradient inversion in \cisCnnGiAll, \cisTfGiAll\ and \cisMnGiAll. The CNN thus detects the two detectable attacks in only \cisCnnLpAllPct\% and \cisCnnMftAllPct\% of the runs, the transformer in nearly all, and MNIST every malicious-fine-tuning run but only half of the label-poisoning runs. Every synthetic detection happens at the onset step itself (delay 0), which reflects blatant attacks (50\% random relabeling, a 6\% parameter injection) and a benign loss near zero, not a general property of the method; on MNIST the median delay is \cisMnLatMed\ steps (maximum \cisMnLatMax); no attacked run alarms before onset. On MNIST, with the same frozen design, it raises \cisMnFa\ false alarms and detects \cisMnDet\ attacked runs (\cisMnDetPct\%, interval \cisMnDetLo--\cisMnDetHi\%). This is one real data set, a first check, and its attacks are simulated too.
+\begin{table*}[t]
+\centering
+\caption{Calibrated detection on the training loss, held-out seeds, $\alpha=0.05$. FA: benign runs alarmed (of 120, 120, 90); Det.: attacked runs detected (of 180); AUROC: attacked vs.\ benign. ``Guaranteed'' rows use $T/\alpha$. Row 1 is the pre-specified primary detector; curvature rows use fresh seeds (Section~\ref{sec:power}).}
+\label{tab:loss}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tab_power2.tex}
+\end{table*}
+
+\textbf{Baselines.} Under the identical protocol a raw CUSUM chart with no forecaster detects \bRawCusumCnnDet\ on the CNN at \bRawCusumCnnFa\ false alarms, more than the innovation scan, but only \bRawCusumTfDet\ on the transformer and raises \bRawCusumMnFa\ false alarms on MNIST. The innovation EWMA and CUSUM charts on the same residual are the steadiest (EWMA \aEwmaCnnDet, \aEwmaTfDet, \aEwmaMnDet\ at \aEwmaCnnFa, \aEwmaTfFa, \aEwmaMnFa\ false alarms; CUSUM \aCusumCnnDet, \aCusumTfDet, \aCusumMnDet\ at \aCusumCnnFa, \aCusumTfFa, \aCusumMnFa), above the innovation scan on the CNN (\cisCnnDet) and MNIST (\cisMnDet) and slightly below it on the transformer (\cisTfDet). None of these was in the development menu, so the comparison is post hoc and we do not select on it. The bounded SR e-detector on the loss detects \gLossCnnGuarDet, \gLossTfGuarDet\ and \gLossMnGuarDet\ at its guaranteed threshold, as Proposition~\ref{prop:floor} predicts (calibrated: \gLossCnnDet, \gLossTfDet, \gLossMnDet). So the power comes from the signal and a magnitude-sensitive statistic, and the innovation residual buys calibration that holds across data sets: the innovation statistics on the offset loss are the only ones detecting at least a third of attacked runs on all three at 6\% false alarms or fewer.
+
+\subsection{A search for power on the curvature score}\label{sec:search}
+\emph{Takeaway: no variant of the curvature detector recovers power without losing validity.} Over 71 variants (window, degree, guard gap, clip, betting range, evidence type) power and false alarms rose together: guard gaps broke validity (synthetic-null false alarms 0.63--1.00), and a sub-Gaussian mixture gave 7--65\% development detection at 25--100\% transformer false alarms, since real residuals are not sub-Gaussian.
+
+%=====================================================================
+\section{Lessons, Discussion and Limitations}\label{sec:discussion}
+\textbf{Errors we made and caught.} (i) Scoring benign-schedule alarms as detections manufactured a spurious validity--power frontier. (ii) One-sided evidence gave near-zero AUROC because of the sign (Fig.~\ref{fig:signature}a). (iii) A one-sided calibration bound on a two-sided test alarmed on 75--79\% of stationary Gaussian runs (2\% once mirrored). (iv) Ranking on ten seeds reversed on fifty. (v) An offset on the log of a near-zero loss raised development AUROC from 0.75 to 0.82.
+
+\textbf{What the evidence supports.} Stationary-null alarms are correct rejections of a hypothesis the operator did not mean to test, not a flaw of the e-process guarantee. A drift-aware null gives near-zero false alarms with a proof and an unbiasedness check, but guaranteed detectors cannot exploit large deviations (Proposition~\ref{prop:floor}); detection needs a magnitude-sensitive statistic on a stronger signal with a data-driven threshold, and misses gradient inversion.
+
+\textbf{Limitations.} (1) Short (300 steps) benchmarks whose attacks are all simulated (on the synthetic tasks and on MNIST), non-adaptive, blatant (50\% random relabeling; a 6\% parameter injection) and injected at one onset; the synthetic delay of zero and the near-zero benign loss, which makes any loss jump conspicuous, follow from that design. Stealthy poisoning, real and adaptive attackers and runs of thousands of steps were not attempted. (2) Real-data evidence for the loss is one data set (MNIST; CIFAR-10 only for curvature) with few architectures, and the forecaster was repaired for the transformer. (3) The innovation null is not testable in general. (4) Conformal calibration needs exchangeable benign runs; runs sharing a seed are correlated, which inflated transformer false alarms. (5) ADWIN and BOCPD were not evaluated; forecaster-free baselines were added post hoc.
+
+%=====================================================================
+\section{Conclusion}\label{sec:conclusion}
+An anytime-valid monitor is only as good as its null, and benign training is not stationary. Moving the null to the innovation of a predictable forecaster removes the false alarms (0--4\% against 80--100\%); guaranteed detectors then detect little, as we prove for every distribution-free e-process. A magnitude-sensitive scan of the innovation residual of the training loss, calibrated on benign reference runs, detects \cisCnnDetPct\%, \cisTfDetPct\% and \cisMnDetPct\% of simulated attacked runs on a CNN, a transformer and MNIST at 1--4\% false alarms, but not gradient inversion; simple calibrated charts on the same residual match or exceed it on two of the three data sets. \emph{Reproducibility:} every detector is replayed on identical recorded streams; all seeds are fixed, and the code, tests, results and timestamped decision log are available from the author.

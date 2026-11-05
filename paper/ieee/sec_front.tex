@@ -1,0 +1,112 @@
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+Training is an attack surface: a model can be corrupted while it is being fit, through poisoned labels or backdoors \cite{biggio2012poisoning,gu2017badnets}, malicious fine-tuning, or gradient-inversion probes \cite{zhu2019deep,geiping2020inverting}. This motivates \emph{online integrity monitors}: statistics of the optimization trajectory with an alarm when it departs from benign behavior. The weak point is the alarm rule: typically an exponentially weighted statistic or a CUSUM recursion \cite{page1954cusum,lorden1971procedures} compared to a threshold tuned so that a false-alarm rate holds on simulated benign runs. That guarantee is empirical and local, and ordinary training differs from the simulations in many ways: learning-rate warmup and cosine decay, curriculum changes, gradient clipping, and the long smooth transient every optimizer goes through.
+
+E-processes offer a different guarantee. A nonnegative process $(E_t)$ with $E_0=1$ that is a supermartingale under a null $H_0$ satisfies, by Ville's inequality \cite{ville1939},
+\begin{equation}\label{eq:ville}
+P_{H_0}(\exists t: E_t\ge 1/\alpha)\le\alpha
+\end{equation}
+under any stopping rule, which is what continuous auditing needs \cite{shafer2021testing,waudbysmith2024betting,ramdas2023gts,vovk2021evalues}. The catch is the null: the constructions we use as baselines, and most we know of in this setting, test that a statistic is \emph{stationary}, and benign training is not. We ask what it takes to make an anytime-valid monitor survive ordinary training dynamics, and whether it can then detect attacks. Our contributions are:
+\begin{enumerate}
+\item \textbf{A strict protocol.} Every alarm on a benign run is a false alarm whatever its learning-rate schedule, and an alarm before an attack's onset is a false alarm on an attacked run. Under it, an ad hoc EWMA monitor and a correctly calibrated fixed-null e-process alarm on 80--100\% of benign 300-step runs.
+\item \textbf{The innovation e-detector:} a drift-aware null stated on the residual of a predictable forecaster, two-sided betting evidence and a Shiryaev--Roberts restart sum, with proofs of validity and a finite-horizon bound. It alarms on 0--4\% of benign runs.
+\item \textbf{A universal delay floor.} No distribution-free e-process can exploit a large deviation quickly (Proposition~\ref{prop:floor}); on the curvature score the guaranteed detectors detect essentially nothing.
+\item \textbf{A calibrated innovation scan on the training loss} that turns the method into a detector: on held-out seeds it detects \cisCnnDetPct\% and \cisTfDetPct\% of attacked runs on a CNN and a transformer at realized false-alarm rates of \cisCnnFaPct\% and \cisTfFaPct\%, and \cisMnDetPct\% on MNIST. It detects label poisoning and malicious fine-tuning and cannot see gradient inversion; all attacks are simulated and MNIST is the only real data set.
+\item \textbf{A candid comparison.} Simple calibrated charts on the same residual match or exceed the primary detector on two of three data sets; the residual buys calibration across data sets, not uniformly higher power.
+\end{enumerate}
+
+%=====================================================================
+\section{Related Work}\label{sec:related}
+CUSUM \cite{page1954cusum,lorden1971procedures} controls errors under specified pre- and post-change models; e-detectors \cite{shin2022edetectors} extend this to composite nonparametric classes by summing e-processes started at every time, and we build on them, but none addresses a pre-change class that itself drifts. The closest precedent for monitoring a forecast residual is statistical process control, where EWMA and CUSUM charts are applied to time-series residuals \cite{alwan1988time,montgomery2012}. Their limits come from the average run length under an assumed, usually Gaussian, in-control model; our guarantee is anytime-valid and finite-horizon (Propositions~\ref{prop:valid}, \ref{prop:sr}), needs only an unbiased forecast, and is complemented by run-level calibration (Proposition~\ref{prop:conf}). Concept-drift detectors such as ADWIN \cite{bifet2007adwin} and Page--Hinkley lack a validity guarantee under drift, and backdoor defenses \cite{wang2019neuralcleanse} inspect trained models, complementing online monitors. Confidence sequences \cite{howard2021timeuniform}, testing by betting \cite{shafer2021testing,waudbysmith2024betting}, safe testing \cite{grunwald2024safetesting} and split-conformal thresholds \cite{lei2018distribution} supply the machinery.
+
+%=====================================================================
+\section{Setting and Evaluation Protocol}\label{sec:prelim}
+\textbf{Signals.} The monitor sees a few scalar streams of the run. The first is the per-step curvature score $C_t>0$ of the optimization trajectory: the discrete curvature of the parameter path (acceleration over squared velocity) combined with smoothness and divergence terms, computed in $O(d)$ from 8 parameter snapshots. The others are the training loss $\ell_t$ on the labels the optimizer sees and the norm of the gradient applied. We work with logarithms, since these streams are heavy-tailed ratios (the curvature score grows by more than seven orders of magnitude as the learning rate vanishes under cosine decay).
+
+\textbf{Threat model.} The monitor sees only these scalar streams of a run it audits, with no labeled attacks; the attacker can poison labels, perturb gradients or inject parameters from an unknown step. Our attackers are non-adaptive and do not know the detector (Section~\ref{sec:discussion}).
+
+\textbf{Runs.} Each run has $T=300$ steps. Benign conditions: constant learning rate; warmup and cosine decay; a curriculum shift and gradient-clipping onset at step 150. Attacked conditions: label poisoning (LP), gradient inversion (GI) or malicious fine-tuning (MFT) injected at step 150, at constant rate and under cosine (six conditions).
+
+\textbf{Strict protocol.} On a benign run any alarm is a false alarm; on an attacked run an alarm before step 150 is a false alarm and one at or after it a detection. We use two alarm rules: the \emph{guaranteed threshold} of an e-process ($1/\alpha$ for a cumulative process, $T/\alpha$ for the SR form, Section~\ref{sec:method}) and a \emph{calibrated threshold} from benign reference runs. Proportions carry exact Clopper--Pearson intervals \cite{clopper1934use}.
+
+%=====================================================================
+\section{Method}\label{sec:method}
+\textbf{Intuition.} An e-process is a bettor's bankroll: each step the monitor bets that the score has moved away from what it expected; if nothing is wrong, a bankroll starting at 1 reaches 20 with probability at most $1/20$, however long we watch. A fixed baseline counts every drift as a win; ours compares the score with a forecast of itself, so only surprises win. The Shiryaev--Roberts form starts a fresh bet every step and adds the bankrolls.
+
+\textbf{Innovation null.} Let $f_t$ and $s_t>0$ be $\mathcal F_{t-1}$-measurable, a forecast of the log-stream $x_t$ and a scale. The standardized innovation and the null are
+\begin{equation}\label{eq:z}
+z_t=\operatorname{clip}\Bigl(\frac{x_t-f_t}{s_t},-B,B\Bigr),\quad H_0^{\text{inn}}:\mathbb E[z_t\mid\mathcal F_{t-1}]=0\ \forall t.
+\end{equation}
+Benign training is a forecastable level plus zero-mean innovations. The level need not be constant, so benign drift the forecaster tracks is no violation; an attack is a forecast-violating innovation. Under \eqref{eq:z} the guarantee is conditional on forecast unbiasedness, which we test explicitly (Section~\ref{sec:fa}). In \eqref{eq:z}, the forecast $f_t$ extrapolates a least-squares polynomial of degree $p=2$ fitted to the last $w=20$ values. The scale $s_t$ is $1.4826$ times the median absolute deviation of the last 30 realized residuals, inflated by $\sqrt{(n-1)/\chi^2_{\delta/2}(n-1)}$ ($\delta=0.1$) and floored at the median absolute one-step change over the same window, which stops a tiny noise scale from magnifying forecast bias on smooth streams.
+
+\textbf{Evidence.} Fix, before any data, $\lambda_1<\dots<\lambda_K<2$ and weights $w_k\ge0$ summing to 1 ($K=41$, $\lambda_k=1.99k/K$, half-normal weights). With $Y_t^{\pm}=\tfrac12\pm z_t/(2B)$, the \emph{cumulative} evidence is the weighted two-sided average of the upper and lower betting processes,
+\begin{equation}\label{eq:cum}
+E_t=\tfrac12\sum_{k=1}^{K}w_k\Bigl[\prod_{s\le t}\bigl(1+\lambda_k(Y_s^{+}-\tfrac12)\bigr)+\prod_{s\le t}\bigl(1+\lambda_k(Y_s^{-}-\tfrac12)\bigr)\Bigr].
+\end{equation} Attacks can push a stream either way (Fig.~\ref{fig:signature}a), so both sides are needed.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_signature.pdf}
+\caption{Around attack onset (step 150); median (and IQR in a) over 10 development runs. (a) Curvature score: malicious fine-tuning and label poisoning first spike then fall. (b) Innovation residual of the log training loss: label poisoning and malicious fine-tuning jump by three to four orders of magnitude; gradient inversion is invisible in both.}
+\label{fig:signature}
+\end{figure}
+The Shiryaev--Roberts (SR) e-detector \cite{shin2022edetectors} sums processes restarted at every step:
+\begin{equation}\label{eq:sr}
+M^k_t=(1+M^k_{t-1})\bigl(1+\lambda_k(Y_t-\tfrac12)\bigr),\quad M^k_0=0,
+\end{equation}
+so that $M_t=\sum_kw_kM_t^k=\sum_kw_k\sum_{j\le t}\prod_{s=j}^{t}(1+\lambda_k(Y_s-\tfrac12))$ (two-sided as in \eqref{eq:cum}). Fig.~\ref{alg:ied} gives the detector as pseudocode.
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.94\columnwidth}\footnotesize
+\begin{algorithmic}[1]
+\REQUIRE stream $C_1,C_2,\dots$; horizon $T$; level $\alpha$; grid $(\lambda_k,w_k)_{k\le K}$; $p,w,B$
+\STATE $M^{k,\pm}\leftarrow 0$ for all $k$ \COMMENT{cumulative form: $1$}
+\FOR{$t=1,2,\dots$}
+\STATE $x_t\leftarrow\log C_t$;\ $f_t\leftarrow$ degree-$p$ forecast from $x_{t-w},\dots,x_{t-1}$
+\STATE $s_t\leftarrow$ robust scale of past residuals (MAD, inflated, floored)
+\STATE $z_t\leftarrow\operatorname{clip}((x_t-f_t)/s_t,-B,B)$
+\STATE $M^{k,\pm}\leftarrow(1+M^{k,\pm})(1\pm\lambda_kz_t/2B)$ for all $k$
+\STATE $M_t\leftarrow\tfrac12\sum_kw_k(M^{k,+}+M^{k,-})$
+\IF{$M_t\ge T/\alpha$} \STATE alarm at step $t$ \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{minipage}}
+\caption{Pseudocode of the innovation e-detector, SR form. The cumulative form starts from $M^{k,\pm}=1$, drops the ``$1+$'' restart term in line 6 and alarms at $1/\alpha$.}
+\label{alg:ied}
+\end{figure}
+
+\textbf{Guarantees.}
+\begin{proposition}[Validity]\label{prop:valid}
+Under $H_0^{\text{inn}}$, every product $\prod_{s=j}^{t}(1+\lambda_k(Y^{\pm}_s-\tfrac12))$ is a nonnegative martingale started at 1 at time $j-1$, as is any fixed-weight convex combination; the cumulative evidence \eqref{eq:cum} is an e-process and satisfies \eqref{eq:ville}.
+\end{proposition}
+\begin{proof}
+$\mathbb E[Y_t^{\pm}-\tfrac12\mid\mathcal F_{t-1}]=0$, $\lambda_k$ is constant and the factor is positive since $\lambda_k<2$; apply Ville's inequality.
+\end{proof}
+\begin{proposition}[SR e-detector, finite horizon]\label{prop:sr}
+Under $H_0^{\text{inn}}$, $\mathbb E[M_\tau]\le\mathbb E[\tau]$ for every stopping time $\tau$. With $N=\inf\{t:M_t\ge h\}$ and $M_t$ from \eqref{eq:sr}: \begin{equation}\label{eq:arl}
+\mathbb E[N]\ge h,\qquad P(N\le T)\le T/h,
+\end{equation}
+so $h=T/\alpha$ gives $P(\text{alarm within }T\text{ steps})\le\alpha$.
+\end{proposition}
+\begin{proof}
+The product started at $j$ is a supermartingale equal to 1 at $j-1$ and $\{\tau\ge j\}\in\mathcal F_{j-1}$, so its stopped expectation on $\{\tau\ge j\}$ is at most $P(\tau\ge j)$; summing over $j$ gives $\mathbb E[M_\tau]\le\mathbb E[\tau]$ \cite{shin2022edetectors}. As $M_N\ge h$, $\mathbb E[N]\ge h$; for $\tau=N\wedge T$, $h\,P(N\le T)\le\mathbb E[M_{N\wedge T}]\le T$.
+\end{proof}
+\begin{proposition}[Run-level conformal calibration]\label{prop:conf}
+Let $S_1,\dots,S_{m+1}$ be exchangeable whole-run maxima of any monitoring statistic on benign runs, $m$ for calibration. With $q$ the $\lceil(m+1)(1-\alpha)\rceil$-th smallest of $S_1,\dots,S_m$, $P(S_{m+1}>q)\le\alpha$.
+\end{proposition}
+This needs no stationarity and no forecaster, only exchangeable benign runs, and applies to any statistic, including the baselines.
+\begin{proposition}[Universal floor on detection delay]\label{prop:floor}
+Let $E$ be any e-process that is a function of the clipped statistics $Y_1,\dots,Y_t\in[0,1]$ and is valid for every $Y$-sequence with $\mathbb E[Y_s-\tfrac12\mid\mathcal F_{s-1}]=0$ (requiring only ``$=$'' makes the class smaller and the result apply to more detectors), and let $M$ be any e-detector on the same class. Then, for every $t$ and every sequence,
+\begin{equation}\label{eq:floor}
+E_t\le2^t\quad\text{and}\quad M_t\le t\,2^t.
+\end{equation} An alarm at threshold $h$ therefore needs at least $\lceil\log_2h\rceil$ steps (cumulative) or the least $t$ with $t\,2^t\ge h$ (SR).
+\end{proposition}
+\begin{proof}
+Fix $y\in[0,1]^t$. At each step let the law of $Y_s$ be supported on $\{y_s,e_s\}$, where $e_s\in\{0,1\}$ lies on the other side of $\tfrac12$ and the mean is exactly $\tfrac12$; this null law puts mass at least $\tfrac12$ on $y_s$, so $P(y)\ge2^{-t}$. Validity gives $2^{-t}E_t(y)\le\mathbb E_P[E_t]\le1$, hence $E_t(y)\le2^t$; likewise $\mathbb E_P[M_t]\le t$ gives $M_t(y)\le t\,2^t$, which is \eqref{eq:floor}.
+\end{proof}
+This floor binds every distribution-free construction, not only ours: 5 steps for $h=20$ and 10 for $h=6000$, the thresholds used below. Only tail assumptions on the innovation, which real streams do not satisfy (Section~\ref{sec:search}), lift it.
+
+\textbf{Calibrated innovation scan (CIS).}\label{sec:cis} A statistic that uses the \emph{magnitude} of a deviation is not bound by Proposition~\ref{prop:floor}, at the price of a threshold that comes from data. CIS applies the innovation residual \eqref{eq:z} to the training loss with a predictable offset, $y_t=\log(\ell_t+\epsilon)$ with $\epsilon=10\cdot\mathrm{median}(\ell_1,\dots,\ell_{20})$, which keeps the noise floor of a near-zero loss from inflating the scale, and alarms at
+\begin{equation}\label{eq:cis}
+\tau_{\text{CIS}}=\inf\{t:|z_t|>q\},
+\end{equation}
+where $q$ is the split-conformal quantile (Proposition~\ref{prop:conf}) of the whole-run maxima $\max_t|z_t|$ of benign reference runs. Its false-alarm guarantee is run-level and needs only exchangeable benign runs. The channel, transform and statistic were chosen, by a rule written beforehand, from a fixed menu of 68 statistics on development seeds (Section~\ref{sec:setup}).

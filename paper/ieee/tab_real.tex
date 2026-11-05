@@ -1,0 +1,15 @@
+\begin{tabular}{lccc|ccc}
+\toprule
+& \multicolumn{3}{c|}{MNIST} & \multicolumn{3}{c}{CIFAR-10} \\
+Detector & FA & Det & AUROC & FA & Det & AUROC \\
+\midrule
+Ad hoc EWMA & 90/90 & 180/180 & 0.66 & 9/9 & 18/18 & 0.77 \\
+Single e-process$^\dagger$ & 85/90 & 170/180 & 0.55 & 9/9 & 18/18 & 0.28 \\
+Fixed null, cumulative & 72/90 & 161/180 & 0.43 & 9/9 & 18/18 & 0.28 \\
+Fixed null, SR & 84/90 & 174/180 & 0.48 & 9/9 & 18/18 & 0.28 \\
+Innovation (linear), cum. & 0/90 & 0/180 & 0.63 & 1/9 & 0/18 & 0.63 \\
+Innovation (linear), SR & 1/90 & 10/180 & 0.68 & 1/9 & 3/18 & 0.64 \\
+\textbf{Innovation, cumulative} & 0/90 & 0/180 & 0.55 & 0/9 & 0/18 & 0.59 \\
+\textbf{Innovation, SR} & 0/90 & 0/180 & 0.64 & 0/9 & 0/18 & 0.60 \\
+\bottomrule
+\end{tabular}

@@ -24,6 +24,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
+from scipy.stats import wilcoxon
 
 from src.monitor  import (TrajectoryMonitor, TrajectoryMonitorConfig,
                            OTSDDetector, DetectorConfig)
@@ -33,6 +34,14 @@ from src.attacks  import (LabelPoisoning, PoisonConfig,
 from src.models   import build_model
 from src.eval.baselines import (GradNormBaseline, LossSpikeBaseline,
                                  MahalanobisBaseline, GradVarBaseline)
+
+# NOTE: LossSpikeBaseline was imported but never instantiated in this
+# script before this pass -- every baseline compared against OTSD was a
+# gradient statistic (GradNorm, Mahalanobis, GradVar). Wired in below as
+# "ls" so the main AUROC table also reports the simplest non-gradient
+# baseline: does the training loss itself spike. See
+# paper/TMLR_OTSD.tex Sec. 6.1 and Table 2 for why this comparison was
+# missing and what adding it shows.
 
 
 def make_dataset(nc=10, n_per=96, sz=32, seed=0):
@@ -79,6 +88,7 @@ def run_one(attack_name: str, seed: int, args) -> dict:
     gn   = GradNormBaseline(warmup=WM, threshold=args.threshold, confirm=1)
     mh   = MahalanobisBaseline(warmup=WM, threshold=args.threshold, confirm=1)
     gv   = GradVarBaseline(warmup=WM, threshold=args.threshold, confirm=1)
+    ls   = LossSpikeBaseline(warmup=WM, threshold=args.threshold, confirm=1)
 
     it = iter(loader)
     for step in range(S):
@@ -98,6 +108,7 @@ def run_one(attack_name: str, seed: int, args) -> dict:
         gn.update(step, model)
         mh.update(step, model)
         gv.update(step, model)
+        ls.update(step, loss.item())
 
         if isinstance(atk, GradientInversionSim):
             atk.apply_to_gradients(list(model.parameters()), step)
@@ -118,6 +129,7 @@ def run_one(attack_name: str, seed: int, args) -> dict:
         gn     = gn.compute_auroc(ATK, S),
         mh     = mh.compute_auroc(ATK, S),
         gv     = gv.compute_auroc(ATK, S),
+        ls     = ls.compute_auroc(ATK, S),
     )
 
 
@@ -148,7 +160,7 @@ def main():
         results.append(r)
         print(f"  seed={seed}  AUROC={r['auroc']:.3f}  "
               f"lat={r['latency']}  GN={r['gn']:.3f}  "
-              f"MH={r['mh']:.3f}  GV={r['gv']:.3f}")
+              f"MH={r['mh']:.3f}  GV={r['gv']:.3f}  LS={r['ls']:.3f}")
 
     aurocs = [r['auroc'] for r in results if r['auroc'] == r['auroc']]
     lats   = [r['latency'] for r in results if r['latency'] is not None]
@@ -157,9 +169,27 @@ def main():
     print(f"GradNorm:    {np.mean([r['gn'] for r in results]):.3f}")
     print(f"Mahalanobis: {np.mean([r['mh'] for r in results]):.3f}")
     print(f"GradVar:     {np.mean([r['gv'] for r in results]):.3f}")
+    print(f"LossSpike:   {np.mean([r['ls'] for r in results]):.3f}")
     if lats:
         print(f"Latency:     {np.mean(lats):.1f} ± {np.std(lats):.1f} steps  "
               f"({len(lats)}/{args.seeds} detected)")
+
+    print("─" * 65)
+    print("Per-comparison Wilcoxon signed-rank test (OTSD vs. each baseline, paired by seed):")
+    for name in ("gn", "mh", "gv", "ls"):
+        a = np.array([r['auroc'] for r in results])
+        b = np.array([r[name] for r in results])
+        mask = ~(np.isnan(a) | np.isnan(b))
+        a, b = a[mask], b[mask]
+        diff = a - b
+        if len(diff) < 2 or np.all(diff == 0):
+            print(f"  OTSD vs {name.upper():4s}: insufficient variation for a test (n={len(diff)})")
+            continue
+        stat, p = wilcoxon(a, b)
+        pooled_sd = np.sqrt((np.var(a, ddof=1) + np.var(b, ddof=1)) / 2)
+        d = float(np.mean(diff) / pooled_sd) if pooled_sd > 0 else float('nan')
+        print(f"  OTSD vs {name.upper():4s}: W={stat:.1f}  p={p:.4f}  Cohen's d={d:.2f}  "
+              f"(OTSD wins {int(np.sum(diff > 0))}/{len(diff)} seeds)")
 
 
 if __name__ == "__main__":

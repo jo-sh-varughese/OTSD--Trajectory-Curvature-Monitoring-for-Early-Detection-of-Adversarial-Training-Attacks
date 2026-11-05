@@ -5,7 +5,7 @@ build-backend = "setuptools.backends.legacy:build"
 [project]
 name = "otsd"
 version = "0.1.0"
-description = "Trajectory Curvature Monitoring for Early Detection of Adversarial Training Attacks"
+description = "Drift-aware anytime-valid monitoring of training integrity: the innovation e-detector and calibrated detection from the training loss"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -24,10 +24,25 @@ dev = [
     "pytest-cov",
     "pre-commit",
 ]
+hf = [
+    "transformers>=4.30",
+    "accelerate>=1.1.0",
+]
+realdata = [
+    "torchvision>=0.15",
+]
 
 [project.scripts]
-otsd-run   = "scripts.run_experiment:main"
-otsd-bench = "scripts.benchmark_overhead:main"
+otsd-run       = "scripts.run_experiment:main"
+otsd-bench     = "scripts.benchmark_overhead:main"
+otsd-confound  = "scripts.run_confound_ablation:main"
+otsd-realdata  = "scripts.run_real_data_experiment:main"
+otsd-fpr       = "scripts.run_fpr_sweep:main"
+otsd-adaptive  = "scripts.run_adaptive:main"
+otsd-curvature-variants = "scripts.run_curvature_variants:main"
+otsd-hybrid    = "scripts.run_hybrid_experiment:main"
+otsd-cusum     = "scripts.run_cusum_experiment:main"
+otsd-cusum-fpr = "scripts.run_cusum_fpr_sweep:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

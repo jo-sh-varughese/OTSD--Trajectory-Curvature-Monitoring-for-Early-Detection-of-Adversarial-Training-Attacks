@@ -7,3 +7,7 @@ matplotlib>=3.7
 pyyaml>=6.0
 pytest>=7.4
 pytest-cov
+# optional: needed only for tests/test_hf_integration.py and
+# scripts/verify_hf_integration.py (the Hugging Face Trainer callback)
+transformers>=4.30
+accelerate>=1.1.0

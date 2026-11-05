@@ -1,0 +1,63 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{microtype}
+\newtheorem{proposition}{Proposition}
+\input{numbers}
+\begin{document}
+
+\title{Drift-Aware Anytime-Valid Monitoring of Training Integrity: The Innovation E-Detector and Calibrated Detection from the Training Loss}
+
+\author{\IEEEauthorblockN{Johan S. Varughese}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Mar Baselios College of Engineering and Technology}\\
+Thiruvananthapuram, India \\
+johan.varughesee@gmail.com \\
+ORCID: 0009-0008-7393-6228}
+}
+
+\maketitle
+
+\begin{abstract}
+Monitors that watch a neural network while it trains, looking for poisoning, gradient inversion or malicious fine-tuning, raise an alarm when a statistic of the run crosses a threshold. When every alarm on a benign run counts as a false alarm, an ad hoc monitor and a correctly calibrated fixed-null e-process alarm on 80 to 100 percent of benign runs, because benign training is not stationary. We propose the innovation e-detector, which tests the residual of a predictable forecaster rather than the score, prove that it is valid, and show that it alarms on 0 to 4 percent of benign runs. A floor on detection delay that holds for every distribution-free e-process explains why such guaranteed detectors detect almost nothing on the curvature score. Calibrating a magnitude-sensitive scan of the innovation residual of the training loss on benign reference runs yields detection: on held-out seeds with injected attacks it detects \cisCnnDetPct{}, \cisTfDetPct{} and \cisMnDetPct{} percent of attacked runs on a CNN, a transformer and MNIST at 1 to 4 percent false alarms. It catches malicious fine-tuning and label poisoning, in nearly all runs on the transformer but in only \cisCnnLpAllPct{} to \cisCnnMftAllPct{} percent on the CNN, and misses gradient inversion; simple calibrated charts on the same residual match or exceed it on two of the three data sets.
+\end{abstract}
+
+\begin{IEEEkeywords}
+e-processes, anytime-valid inference, e-detectors, change detection, training-integrity monitoring, machine learning security
+\end{IEEEkeywords}
+
+\input{sec_front}
+\input{sec_results}
+
+\begin{thebibliography}{99}
+\bibitem{ville1939} J.~Ville, \emph{\'Etude critique de la notion de collectif}. Paris: Gauthier-Villars, 1939.
+\bibitem{shafer2021testing} G.~Shafer, ``Testing by betting: A strategy for statistical and scientific communication,'' \emph{J. R. Stat. Soc. A}, vol.~184, no.~2, pp.~407--431, 2021.
+\bibitem{waudbysmith2024betting} I.~Waudby-Smith and A.~Ramdas, ``Estimating means of bounded random variables by betting,'' \emph{J. R. Stat. Soc. B}, vol.~86, no.~1, pp.~1--27, 2024.
+\bibitem{ramdas2023gts} A.~Ramdas, P.~Gr\"unwald, V.~Vovk, and G.~Shafer, ``Game-theoretic statistics and safe anytime-valid inference,'' \emph{Stat. Sci.}, vol.~38, no.~4, pp.~576--601, 2023.
+\bibitem{grunwald2024safetesting} P.~Gr\"unwald, R.~de~Heide, and W.~Koolen, ``Safe testing,'' \emph{J. R. Stat. Soc. B}, vol.~86, no.~5, pp.~1091--1128, 2024.
+\bibitem{vovk2021evalues} V.~Vovk and R.~Wang, ``E-values: Calibration, combination and applications,'' \emph{Ann. Stat.}, vol.~49, no.~3, pp.~1736--1754, 2021.
+\bibitem{howard2021timeuniform} S.~R. Howard, A.~Ramdas, J.~McAuliffe, and J.~Sekhon, ``Time-uniform, nonparametric, nonasymptotic confidence sequences,'' \emph{Ann. Stat.}, vol.~49, no.~2, pp.~1055--1080, 2021.
+\bibitem{page1954cusum} E.~S. Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol.~41, no.~1/2, pp.~100--115, 1954.
+\bibitem{lorden1971procedures} G.~Lorden, ``Procedures for reacting to a change in distribution,'' \emph{Ann. Math. Stat.}, vol.~42, no.~6, pp.~1897--1908, 1971.
+\bibitem{clopper1934use} C.~J. Clopper and E.~S. Pearson, ``The use of confidence or fiducial limits illustrated in the case of the binomial,'' \emph{Biometrika}, vol.~26, no.~4, pp.~404--413, 1934.
+\bibitem{biggio2012poisoning} B.~Biggio, B.~Nelson, and P.~Laskov, ``Poisoning attacks against support vector machines,'' in \emph{Proc. ICML}, 2012.
+\bibitem{gu2017badnets} T.~Gu, B.~Dolan-Gavitt, and S.~Garg, ``BadNets: Identifying vulnerabilities in the machine learning model supply chain,'' arXiv:1708.06733, 2017.
+\bibitem{zhu2019deep} L.~Zhu, Z.~Liu, and S.~Han, ``Deep leakage from gradients,'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{geiping2020inverting} J.~Geiping, H.~Bauermeister, H.~Dr\"oge, and M.~Moeller, ``Inverting gradients---How easy is it to break privacy in federated learning?'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{shin2022edetectors} J.~Shin, A.~Ramdas, and A.~Rinaldo, ``E-detectors: A nonparametric framework for sequential change detection,'' arXiv:2203.03532, 2022.
+\bibitem{lei2018distribution} J.~Lei, M.~G'Sell, A.~Rinaldo, R.~J. Tibshirani, and L.~Wasserman, ``Distribution-free predictive inference for regression,'' \emph{J. Am. Stat. Assoc.}, vol.~113, no.~523, pp.~1094--1111, 2018.
+\bibitem{alwan1988time} L.~C. Alwan and H.~V. Roberts, ``Time-series modeling for statistical process control,'' \emph{J. Bus. Econ. Stat.}, vol.~6, no.~1, pp.~87--95, 1988.
+\bibitem{montgomery2012} D.~C. Montgomery, \emph{Introduction to Statistical Quality Control}, 7th ed. Hoboken, NJ: Wiley, 2012.
+\bibitem{bifet2007adwin} A.~Bifet and R.~Gavald\`a, ``Learning from time-changing data with adaptive windowing,'' in \emph{Proc. SIAM Int. Conf. Data Mining}, 2007, pp.~443--448.
+\bibitem{wang2019neuralcleanse} B.~Wang \emph{et al.}, ``Neural Cleanse: Identifying and mitigating backdoor attacks in neural networks,'' in \emph{Proc. IEEE Symp. Security and Privacy}, 2019, pp.~707--723.
+\bibitem{hinkley1971} D.~V. Hinkley, ``Inference about the change-point from cumulative sum tests,'' \emph{Biometrika}, vol.~58, no.~3, pp.~509--523, 1971.
+\end{thebibliography}
+
+\end{document}

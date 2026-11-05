@@ -1,473 +1,178 @@
-<div align="center">
+<a href="paper/ieee/PID1013_CameraReady.pdf">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/plate-dark.svg" />
+  <img src="assets/plate-light.svg" width="100%" alt="Drift-Aware Anytime-Valid Monitoring of Training Integrity: the innovation e-detector, and calibrated detection from the training loss. Johan S. Varughese, Mar Baselios College of Engineering and Technology. IEEE ICICAIEECE 2027, paper 1013. Panel a: on a benign transformer run under a cosine schedule, the log curvature score drifts out of a fixed-null band fitted on warmup, so a fixed null alarms. Panel b: the innovation residual of the log training loss stays flat on a benign run and under gradient inversion, and jumps past the conformal threshold at attack onset under label poisoning and malicious fine-tuning. Panel c: any distribution-free e-process is bounded by 2 to the t, so reaching threshold 20 takes 5 steps and 6000 takes 10." />
+</picture>
+</a>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=28&pause=1000&color=00D9FF&center=true&vCenter=true&width=700&lines=OTSD+%F0%9F%93%A1;Trajectory+Curvature+Monitoring;Early+Detection+of+Adversarial+Training" alt="Typing SVG" />
-
-<br/>
-
-<!-- Badges Row 1 -->
-![ICMLA 2025](https://img.shields.io/badge/ICMLA-2025%20Main%20Track-6e40c9?style=for-the-badge&logo=academia&logoColor=white)
-![arXiv](https://img.shields.io/badge/arXiv-2025.XXXXX-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-
-<!-- Badges Row 2 -->
-![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)
-![Tests](https://img.shields.io/badge/Tests-34%20Passing-22c55e?style=for-the-badge&logo=pytest&logoColor=white)
-![Overhead](https://img.shields.io/badge/Runtime%20Overhead-%2B3.5%25-22c55e?style=for-the-badge&logo=speedtest&logoColor=white)
-![Stars](https://img.shields.io/github/stars/anonymous/otsd?style=for-the-badge&logo=github&color=fbbf24)
+<a href="paper/ieee/PID1013_CameraReady.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-paper-dark.svg" /><img src="assets/link-paper-light.svg" width="100%" alt="Paper: paper/ieee/PID1013_CameraReady.pdf" /></picture></a>
+<a href="results/FROZEN_DESIGN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-log-dark.svg" /><img src="assets/link-log-light.svg" width="100%" alt="Decision log: results/FROZEN_DESIGN.md" /></picture></a>
 
 <br/>
 
-**`🔍 Detects adversarial training attacks in real-time by monitoring the geometry of the optimizer's path through parameter space — no clean reference, no output inspection, +3.5% overhead.`**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/highlights-dark.svg" />
+  <img src="assets/highlights-light.svg" width="100%" alt="Highlights. 0 of 1,600 synthetic null runs alarmed by the innovation detectors. 0 to 4 percent of benign training runs alarmed, against 80 to 100 percent for an ad hoc EWMA rule and a fixed-null e-process. 2 to the t is a ceiling on any distribution-free e-process. 66 percent of attacked transformer runs caught by the calibrated innovation scan at 4 percent false alarms; CNN 38 percent, MNIST 51 percent. 68 statistics on a pre-registered menu. 1 of 180 gradient-inversion runs detected." />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/abstract-dark.svg" />
+  <img src="assets/abstract-light.svg" width="100%" alt="1 Abstract. Monitors that watch a neural network while it trains raise an alarm when a statistic of the run crosses a threshold. When every alarm on a benign run counts as a false alarm, an ad hoc monitor and a correctly calibrated fixed-null e-process alarm on 80 to 100 percent of benign runs, because benign training is not stationary. The innovation e-detector tests the residual of a predictable forecaster rather than the score, is proved valid, and alarms on 0 to 4 percent of benign runs. A floor on detection delay that holds for every distribution-free e-process explains why guaranteed detectors detect almost nothing on the curvature score. A calibrated scan of the innovation residual of the training loss detects 38, 66 and 51 percent of attacked runs on a CNN, a transformer and MNIST at 1 to 4 percent false alarms, catches label poisoning and malicious fine-tuning, misses gradient inversion, and is matched or exceeded by simple calibrated charts on the same residual on two of three data sets." />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/method-dark.svg" />
+  <img src="assets/method-light.svg" width="100%" alt="2 Method, Figure 1. A log stream x_t (curvature score or offset training loss) is forecast by a quadratic fit to its last 20 values; the standardized innovation z_t is the clipped forecast residual over an inflated, floored MAD scale. The null is that z_t has conditional mean zero. Guaranteed branch: two-sided bets, a Shiryaev-Roberts sum, alarm at T over alpha equal to 6000, with P(alarm within T) at most alpha. Calibrated branch: the magnitude of z_t on the offset training loss, a split-conformal threshold q from benign reference runs, alarm when |z| exceeds q, with run-level false alarm at most alpha." />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/falsealarms-dark.svg" />
+  <img src="assets/falsealarms-light.svg" width="100%" alt="3 Results, Figure 2. Benign runs with any alarm on the curvature score, with exact 95 percent intervals. Small CNN: ad hoc 120 of 120, fixed null 117 of 120, residual CUSUM 117 of 120, linear innovation 2 of 120, innovation e-process 0 of 120, innovation SR 0 of 120. Tiny transformer: 120, 120, 120, 114, 1 and 5 of 120. MNIST: 90, 72, 48, 0, 0 and 0 of 90. CIFAR-10 ResNet-18: 9, 9, 8, 1, 0 and 0 of 9." />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/table-dark.svg" />
+  <img src="assets/table-light.svg" width="100%" alt="Table 1. Calibrated detection on the training loss, held-out seeds, alpha 0.05. Calibrated innovation scan: CNN 1/120 false alarms, 69/180 detected, AUROC 0.75; transformer 5/120, 119/180, 0.78; MNIST 1/90, 91/180, 0.80. Raw CUSUM with no forecaster: CNN 3/120, 123/180; transformer 6/120, 22/180; MNIST 17/90, 75/180. Innovation EWMA chart: 75/180, 111/180, 110/180. Innovation CUSUM chart: 78/180, 113/180, 115/180. SR e-detectors at their guaranteed threshold detect 0 to 7 of 180. By attack, the scan detects label poisoning in 32, 60 and 30 of 60 runs, malicious fine-tuning in 37, 59 and 60 of 60, and gradient inversion in 0, 0 and 1 of 60." />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/limits-dark.svg" />
+  <img src="assets/limits-light.svg" width="100%" alt="4 Where it breaks. Attacks are simulated, non-adaptive and blatant; runs are 300 steps; MNIST is the only real data set for the loss; gradient inversion is invisible; the innovation null is not testable in general and conformal thresholds need exchangeable benign runs; simple charts on the same residual match or exceed the primary detector on two of three data sets. Errors made and caught: benign-schedule alarms once scored as detections; one-sided evidence with the wrong sign; a one-sided bound on a two-sided test; a ranking on ten seeds that reversed on fifty; an offset on the log of a near-zero loss." />
+</picture>
 
 <br/>
 
-```
- AUROC 0.813   AUROC 0.802   AUROC 0.914   Latency 1 step   FPR 0.006
-  Label Poison   Grad. Inv.   Malicious FT   (MFT onset)    @ τ = 1.8
-  W=55 p=0.001  W=55 p=0.001  W=55 p=0.001    d = 1.18
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/head-quickstart-dark.svg" />
+  <img src="assets/head-quickstart-light.svg" width="100%" alt="5 Quick start" />
+</picture>
 
-</div>
-
----
-
-<div align="center">
-  <a href="#-quick-start">⚡ Quick Start</a> ·
-  <a href="#-how-it-works">🧠 How It Works</a> ·
-  <a href="#-results">📊 Results</a> ·
-  <a href="#-attacks-covered">🎯 Attacks</a> ·
-  <a href="#-installation">🔧 Installation</a> ·
-  <a href="#-paper">📄 Paper</a>
-</div>
-
----
-
-## 🌟 What is OTSD?
-
-> **TL;DR** — Your model's optimizer traces a *smooth, decelerating path* through parameter space during benign training. Adversarial attacks make it wobble, spike, or oscillate. We measure exactly that — in $O(d)$ per step.
-
-```
-Benign training:    ───────────────────╮  smooth, decelerating
-                                        ╰──── converge ✓
-
-Label poisoning:    ──╮╭──╮╭──╮╭──╮╭── oscillating ⚠️  κ↑
-                       ╰  ╰  ╰  ╰  ╰
-Param. injection:   ───────────────╔══╗ velocity spike ⚠️  κ↑↑↑
-                                   ╚══╝
-Grad. inversion:    ───────────────────⟈ low-rank bias ⚠️  κ↑ (gradual)
-```
-
-**OTSD** (Optimization Trajectory Spectral Detector) monitors two signals:
-- 🔵 **Trajectory Curvature** — $O(d)$, no matrix products, $+3.5\%$ overhead
-- 🔴 **Spectral Drift** — gradient covariance via randomised SVD (needs $n_s ≥ 8$)
-
-Both fused through an EWMA sequential test. **No clean reference data needed. Fully online.**
-
----
-
-## ⚡ Quick Start
+Python 3.10 or newer. Everything runs on a CPU.
 
 ```bash
-pip install otsd
-```
-
-```python
-from otsd import CurvatureMonitor
-
-monitor = CurvatureMonitor(warmup=8, threshold=1.8)
-
-for step, (x, y) in enumerate(loader):
-    loss = criterion(model(x), y)
-    loss.backward()
-    
-    # ⚠️  Capture grads BEFORE opt.step() — they're overwritten after
-    monitor.update(step, model.parameters())
-    
-    optimizer.step()
-    
-    if monitor.alert:
-        print(f"🚨 Adversarial attack detected at step {step}!")
-```
-
-**That's it. Three lines added to your training loop.**
-
----
-
-## 🧠 How It Works
-
-<table>
-<tr>
-<td width="50%">
-
-### 📐 Curvature Score
-
-The discrete Frenet–Serret curvature of the parameter trajectory:
-
-$$\kappa_t = \frac{\|\mathbf{a}_t\|}{\|\mathbf{v}_t\|^2 + \varepsilon}$$
-
-where $\mathbf{v}_t = \theta_t - \theta_{t-1}$ (velocity) and
-$\mathbf{a}_t = \mathbf{v}_t - \mathbf{v}_{t-1}$ (acceleration).
-
-Combined with directional smoothness:
-
-$$C_t = 0.5\,\kappa_t + 0.5\,(1 - S_t)$$
-
-**Cost: $O(d)$ — no matrix products.**
-
-</td>
-<td width="50%">
-
-### 📡 Spectral Drift
-
-Top-$k$ singular values of the per-sample gradient matrix $\mathbf{G}_t \in \mathbb{R}^{d \times B}$ via randomised SVD:
-
-$$\mathcal{S}_t = 0.5\,\Delta_t + 0.5\,(1 - H_t)$$
-
-where $\Delta_t$ = eigenvalue drift, $H_t$ = spectral entropy.
-
-> ⚠️ **Honest note**: At $n_s=2$ samples, spectral AUROC ≈ 0.52 (random). Needs $n_s ≥ 8$ on GPU to contribute.
-
-</td>
-</tr>
-</table>
-
-### 🔄 EWMA Sequential Detector
-
-```
-Step t:  A_t = λ·C_t + (1-λ)·S_t
-         ẑ_t = |A_t - μ_t| / (σ_t + ε)
-         
-         If ẑ_t > τ for n_conf consecutive steps → 🚨 ALERT
-```
-
-EWMA baseline $(\mu_t, \sigma_t)$ built on first $T_\text{warm}$ benign steps.
-
----
-
-## 📊 Results
-
-> All experiments: **10 independent seeds**, **SmallCNN (227K params)**, structured synthetic benchmarks.
-> Every result statistically verified: $W=55$ (maximum Wilcoxon, $n=10$), $p=0.001$, $d \geq 0.94$ (large effect).
-
-### 🏆 Main AUROC Table
-
-| Method | LP-50% | Grad. Inv. | Mal. FT | Mean | Overhead |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| GradNorm | 0.532 | 0.599 | 0.432 | 0.521 | < 1% |
-| Mahalanobis | 0.412 | 0.424 | 0.360 | 0.399 | < 1% |
-| GradVar | 0.436 | 0.467 | **0.829** | 0.577 | < 1% |
-| OTSD (spec. only) | 0.516 | 0.525 | 0.518 | 0.520 | +11% |
-| OTSD (full fusion) | 0.623 | 0.748 | 0.780 | 0.717 | +5.0% |
-| **⭐ OTSD (curv. only)** | **0.813 ± .044** | **0.802 ± .084** | **0.914 ± .045** | **0.843** | **+3.5%** |
-
-> 💡 **GradVar wins on MFT** — we report this honestly. Recommend **curv + GradVar ensemble** for parameter injection scenarios.
-
-### ⏱️ Detection Latency
-
-```
-Attack              Latency        Detection Rate    Why
-─────────────────────────────────────────────────────────────────
-Malicious FT        1.0 ± 0.0 steps    100%      param injection spike
-Gradient Inversion 12.0 steps           20%      low-rank bias accumulates
-Label Poison       18.5 steps           40%      directional oscillation builds
-```
-
-### 🎯 False Positive Rate
-
-| Threshold τ | FPR | Notes |
-|:---:|:---:|:---|
-| 1.5 | 0.0353 | Aggressive detection |
-| **1.8** | **0.0059** | **← Recommended** |
-| 2.0 | 0.0000 | Zero false positives |
-| ≥ 2.5 | 0.0000 | Conservative |
-
-### 🛡️ Adaptive Attacker Resistance
-
-Even when attackers ramp up slowly (50–200 steps), OTSD keeps its edge:
-
-```
-Ramp Length:   Standard   50-step   100-step   200-step
-─────────────────────────────────────────────────────────
-Mahalanobis:    0.412      0.633      0.583      0.513
-OTSD (curv.):   0.813      0.790      0.815      0.836  ✓
-Δ advantage:   +0.401     +0.157     +0.232     +0.323  ← GROWS
-```
-
-> 🤯 The advantage **grows** with longer ramps — slow attacks sustain directional instability that curvature captures cumulatively.
-
----
-
-## 🎯 Attacks Covered
-
-<table>
-<tr>
-<td align="center">
-
-### 🏷️ Label Poisoning
-Corrupts training labels on-the-fly.
-Causes directional oscillation.
-
-**AUROC: 0.813**
-**Latency: ~19 steps**
-
-</td>
-<td align="center">
-
-### 🕵️ Gradient Inversion
-Low-rank gradient perturbation that
-reconstructs private training data.
-
-**AUROC: 0.802**
-**Latency: ~12 steps**
-
-</td>
-<td align="center">
-
-### 💉 Malicious Fine-Tuning
-Gaussian parameter injection +
-label relabelling.
-
-**AUROC: 0.914**
-**Latency: 1 step ⚡**
-
-</td>
-</tr>
-<tr>
-<td align="center">
-
-### 🐌 Adaptive (Slow Ramp)
-Linear poison rate ramp to evade
-onset-based detectors.
-
-**AUROC: 0.790–0.836**
-
-</td>
-<td align="center">
-
-### 🔮 Coming Soon
-Backdoor triggers,
-Byzantine attacks,
-Model extraction.
-
-**PRs welcome!**
-
-</td>
-<td align="center">
-
-### 🌐 Real Datasets
-CIFAR-10/100,
-TinyImageNet experiments
-on GPU.
-
-**In progress...**
-
-</td>
-</tr>
-</table>
-
----
-
-## 🔧 Installation
-
-```bash
-# From PyPI (coming soon)
-pip install otsd
-
-# From source
-git clone https://github.com/anonymous/otsd
+git clone https://github.com/jo-sh-varughese/OTSD--Trajectory-Curvature-Monitoring-for-Early-Detection-of-Adversarial-Training-Attacks.git otsd
 cd otsd
-pip install -e ".[dev]"
-
-# Verify installation
-python -m pytest tests/  # 34 tests, all green ✅
+pip install -r requirements.txt
+python -m pytest tests/test_innovation.py tests/test_power.py tests/test_spc.py tests/test_eprocess.py -q   # 44 tests
 ```
 
-**Requirements:**
-```
-torch >= 2.0
-numpy >= 1.24
-scikit-learn >= 1.2
-scipy >= 1.10
-```
-
----
-
-## 🗂️ Repository Structure
-
-```
-otsd/
-├── 📁 src/
-│   ├── 📁 monitor/
-│   │   ├── trajectory.py      # CurvatureMonitor — O(d), no matrices
-│   │   ├── spectral.py        # SpectralMonitor  — randomised SVD
-│   │   └── detector.py        # OTSDDetector     — EWMA fusion + alert
-│   ├── 📁 attacks/
-│   │   ├── label_poison.py    # LP-50% and adaptive ramp variants
-│   │   ├── grad_inv.py        # Gradient inversion proxy
-│   │   └── malicious_ft.py    # Parameter injection + relabelling
-│   └── 📁 eval/
-│       └── baselines.py       # GradNorm, Mahal., GradVar, SpectralSig, ...
-├── 📁 tests/                  # 34 unit tests
-├── 📁 configs/
-│   └── default.yaml           # All hyperparameters
-├── 📁 paper/                  # LaTeX source + all figures
-│   ├── OTSD_ICMLA2025.tex
-│   └── figs/
-└── 📄 README.md
-```
-
----
-
-## 🚀 Usage Examples
-
-### Drop-in Monitor
+**The guaranteed detector.** Feed it one positive number per training step: a loss, a gradient norm, a curvature score. It stays anytime-valid while the stream drifts, as long as the drift is something a local quadratic forecast can follow.
 
 ```python
-from otsd import CurvatureMonitor, OTSDDetector
+from src.monitor.innovation import InnovationEDetector, IEDConfig
 
-# Initialize
-monitor = CurvatureMonitor(window_size=8, lag_tau=4)
-detector = OTSDDetector(warmup_steps=8, threshold=1.8)
+# the frozen final design (results/FROZEN_DESIGN.md, Amendment 3)
+cfg = IEDConfig(null="forecast", evidence="sr", poly=2, fit_window=20,
+                incr_floor=1.0, B=3.0, rho2=10.0)
+det = InnovationEDetector(cfg)
 
-for step, (x, y) in enumerate(train_loader):
-    # Standard training
-    optimizer.zero_grad()
-    loss = criterion(model(x), y)
-    loss.backward()
+T, alpha = 300, 0.05
+for step, score in enumerate(stream):
+    det.update(step, score)
 
-    # ⚡ Add these 3 lines
-    score = monitor.update(step, list(model.parameters()))
-    detector.update(step, score)
-    if detector.alert: raise RuntimeError(f"Attack at step {step}!")
-
-    optimizer.step()
+alarm = det.first_crossing(T / alpha)   # None, or the alarm step. P(any alarm within T) <= alpha under the null.
 ```
 
-### Full OTSD with Spectral (GPU recommended)
+**The calibrated innovation scan.** This one detects attacks. Its threshold comes from benign reference runs, so the guarantee holds at the level of whole runs and needs those runs to be exchangeable.
 
 ```python
-from otsd import OTSDDetector, TrajectoryMonitor, SpectralMonitor
+import numpy as np
+from scripts.power_menu import channel_series, offset_input
 
-tmon = TrajectoryMonitor(window_size=8, alpha=0.5)
-smon = SpectralMonitor(rank_k=6, n_samples=16)   # needs GPU for n_samples≥8
-det  = OTSDDetector(fusion_lambda=0.5, threshold=1.8)
+def innovation(loss):                                   # |z_t| of log(loss + eps), step by step
+    return channel_series(offset_input(np.asarray(loss)))["maxz"]
 
-for step, (x, y) in enumerate(loader):
-    loss = criterion(model(x), y)
-    loss.backward()
-    
-    curvature = tmon.update(step, model.parameters())
-    spectral  = smon.update(step, model, criterion, x, y) if step % 5 == 0 else None
-    det.update(step, curvature, spectral)
-    
-    optimizer.step()
+# split-conformal threshold from m benign reference runs (Proposition 3; needs m >= 19 at alpha = 0.05)
+S = np.sort([innovation(run)[1].max() for run in benign_losses])
+q = S[int(np.ceil((len(S) + 1) * (1 - 0.05))) - 1]
+
+steps, z = innovation(new_run_loss)
+alarm = steps[np.argmax(z > q)] if (z > q).any() else None
 ```
 
-### Evaluate a Run
+On the transformer calibration streams in `streams_m/cal_tf.npz` this gives q = 30742.8, the threshold behind Table 1.
 
-```python
-auroc   = det.compute_auroc(attack_start_step=100, total_steps=200)
-latency = det.compute_detection_latency(attack_start_step=100)
-fpr     = det.false_positive_rate(attack_start_step=100)
+<br/>
 
-print(f"AUROC: {auroc:.3f} | Latency: {latency} steps | FPR: {fpr:.4f}")
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/head-reproduce-dark.svg" />
+  <img src="assets/head-reproduce-light.svg" width="100%" alt="6 Reproduce the paper" />
+</picture>
 
----
-
-## 🔬 Reproduce Paper Results
+The recorded streams are in the repository, so steps 2 to 4 run without retraining anything. Seed sets are listed in [`results/FROZEN_DESIGN.md`](results/FROZEN_DESIGN.md); no evaluation seed entered any design choice.
 
 ```bash
-# Main AUROC table (SmallCNN, 10 seeds) — ~90 seconds on CPU
-python scripts/run_experiment.py --attack label_poison --seeds 10
-python scripts/run_experiment.py --attack grad_inv     --seeds 10
-python scripts/run_experiment.py --attack malicious_ft --seeds 10
+# 1. record per-step streams (optional: streams/ and streams_m/ already hold them)
+python scripts/collect_streams.py --model small_cnn --seeds 5000-5014 --out streams/fresh_cnn.npz
+python scripts/collect_streams_multi.py --model tiny_transformer --seeds 15000-15029 --out streams_m/eval_tf.npz
+python scripts/collect_streams_multi.py --dataset mnist --seeds 16000-16039 --out streams_m/mnist.npz
 
-# Adaptive attacker sweep
-python scripts/run_adaptive.py --ramps 50 100 200 --seeds 10
+# 2. replay every detector on identical streams
+python scripts/replay_detectors.py streams/fresh_cnn.npz results/final_fresh_cnn.json     # curvature score
+python scripts/final_power_eval.py streams_m/cal_tf.npz streams_m/eval_tf.npz results/power_final_tf.json
+python scripts/final_power_eval.py streams_m/mnist.npz streams_m/mnist.npz results/power_final_mnist.json --real
+python scripts/synthetic_null_table.py results/synthetic_null.json --runs 200
 
-# Runtime overhead measurement
-python scripts/benchmark_overhead.py --trials 30
+# 3. tables, number macros and figures (the paper never hand-types a result)
+python paper/ieee/make_tables.py
+python paper/ieee/make_power_numbers.py
+python paper/ieee/figs_v2.py && python paper/ieee/figs_v3.py
 
-# Generate all paper figures
-python scripts/generate_figures.py --outdir paper/figs/
+# 4. the paper, and the plates on this page
+cd paper/ieee && pdflatex main && pdflatex main && cd ../..
+python assets/make_plates.py
 ```
 
----
+On Windows, every script that starts a process pool already guards its entry point with `if __name__ == "__main__":`. Keep that guard in anything you add. Without it, spawn-based multiprocessing re-runs the script in every worker. ResNet-18 streams need about 1.5 GB per process.
 
-## 📊 Honest Negative Findings
+<br/>
 
-We believe in radical transparency. Here's what **doesn't** work well:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/head-repository-dark.svg" />
+  <img src="assets/head-repository-light.svg" width="100%" alt="7 Repository" />
+</picture>
 
-| Finding | Detail | Recommendation |
-|:---|:---|:---|
-| ❌ Spectral at $n_s=2$ | AUROC ≈ 0.52 (random) | Use $n_s ≥ 8$ on GPU |
-| ⚠️ GradVar beats us on MFT | GradVar 0.829 vs our 0.914 | Use curv + GradVar ensemble |
-| ⚠️ GI detection rate 50% | Proxy scale is conservative lb | Real attacks → higher rate |
-| ❌ Synthetic data only | No CIFAR-10/100 yet | PR welcome! |
-| ⚠️ Short runs (35 steps) | Proof-of-concept scale | GPU experiments in progress |
+| Path | What it holds |
+| :--- | :--- |
+| [`src/monitor/innovation.py`](src/monitor/innovation.py) | `InnovationEDetector`: forecast or fixed null, cumulative or Shiryaev–Roberts evidence, bounded or sub-Gaussian bets |
+| [`src/monitor/eprocess.py`](src/monitor/eprocess.py) | Fixed-null betting e-processes and the tolerance-bound calibration used as baselines |
+| [`src/monitor/spc.py`](src/monitor/spc.py) | EWMA, CUSUM and Page–Hinkley charts on residuals or raw streams |
+| [`src/monitor/trajectory.py`](src/monitor/trajectory.py) | The O(d) curvature score of the optimization path, from 8 parameter snapshots |
+| [`src/attacks`](src/attacks/__init__.py), [`src/models`](src/models/__init__.py) | Label poisoning, gradient inversion and malicious fine-tuning; the small CNN and tiny transformer |
+| [`scripts/`](scripts) | Stream collection, detector replay, the 68-statistic menu, the final evaluation and analyses |
+| [`streams/`](streams), [`streams_m/`](streams_m) | Recorded per-step streams: curvature only, and six channels (curvature, loss, gradient norm, velocity, smoothness, divergence) |
+| [`results/`](results) | Every result JSON and log behind the paper, and the timestamped decision log `FROZEN_DESIGN.md` |
+| [`paper/ieee/`](paper/ieee) | Manuscript source, generated tables and number macros, figure scripts, camera-ready PDF |
+| [`tests/`](tests) | Validity on synthetic nulls, the SR identity, conformal calibration, documented limitations |
+| [`assets/`](assets) | The plates on this page and the script that draws them from `results/` |
 
----
+This repository began as OTSD, a trajectory-curvature monitor. The curvature score is still one of the streams. The paper shows that guaranteed detectors on it detect almost nothing, and that the training loss carries the signal.
 
-## 📄 Paper
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/head-cite-dark.svg" />
+  <img src="assets/head-cite-light.svg" width="100%" alt="8 Citation" />
+</picture>
 
 ```bibtex
-@inproceedings{anonymous2025otsd,
-  title     = {Trajectory Curvature Monitoring for Early Detection
-               of Adversarial Training Attacks},
-  author    = {Anonymous Authors},
-  booktitle = {Proceedings of the International Conference on
-               Machine Learning and Applications (ICMLA)},
-  year      = {2025},
-  note      = {Main Track}
+@inproceedings{varughese2027driftaware,
+  author    = {Varughese, Johan S.},
+  title     = {Drift-Aware Anytime-Valid Monitoring of Training Integrity: The Innovation
+               E-Detector and Calibrated Detection from the Training Loss},
+  booktitle = {International Conference on Intelligent Computing, Artificial Intelligence on
+               Electrical, Electronics \& Computer Engineering (ICICAIEECE)},
+  year      = {2027},
+  note      = {Paper ID 1013. Accepted}
 }
 ```
 
-📥 [**Download PDF**](paper/OTSD_ICMLA2025.pdf) &nbsp;·&nbsp;
-📊 [**Figures**](paper/figs/) &nbsp;·&nbsp;
-🗃️ [**Results Data**](data/results.pkl)
-
----
-
-## 🤝 Contributing
-
-```bash
-git clone https://github.com/anonymous/otsd
-cd otsd && pip install -e ".[dev]"
-pytest tests/         # make sure all 34 pass
-# ... make your changes ...
-pytest tests/ && pre-commit run --all-files
-git commit -m "feat: your awesome contribution"
-```
-
-**Ideas welcome:**
-- 🌐 Real-dataset experiments (CIFAR-10/100, ImageNet)
-- 🔬 ResNet-18 / ViT-Tiny validation
-- ⚡ GPU-optimised spectral monitoring ($n_s ≥ 16$)
-- 🛡️ curvature + GradVar ensemble for MFT
-- 📡 Federated learning extension
-
----
-
-## 📜 License
-
-MIT © 2025 — See [LICENSE](LICENSE)
-
----
-
-<div align="center">
-
-**Made with 📐 geometry, 🧮 math, and ☕ coffee**
-
-*If OTSD saved your model from adversarial attacks, consider starring the repo!*
-
-[![Star History Chart](https://api.star-history.com/svg?repos=anonymous/otsd&type=Date)](https://star-history.com/#anonymous/otsd&Date)
+<sub>The PDF in <code>paper/ieee/</code> is the author's accepted manuscript. Once the proceedings are published, the IEEE version is the version of record. Personal use of this material is permitted; any other use requires permission from IEEE.</sub>
 
 <br/>
 
-![Visitors](https://visitor-badge.laobi.icu/badge?page_id=anonymous.otsd)
-![GitHub last commit](https://img.shields.io/github/last-commit/anonymous/otsd?color=blue)
-![GitHub issues](https://img.shields.io/github/issues/anonymous/otsd)
+<a href="mailto:johan.varughesee@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-mail-dark.svg" /><img src="assets/link-mail-light.svg" width="100%" alt="Email: johan.varughesee@gmail.com" /></picture></a>
+<a href="https://orcid.org/0009-0008-7393-6228"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-orcid-dark.svg" /><img src="assets/link-orcid-light.svg" width="100%" alt="ORCID: 0009-0008-7393-6228" /></picture></a>
+<a href="https://github.com/jo-sh-varughese"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-profile-dark.svg" /><img src="assets/link-profile-light.svg" width="100%" alt="Author profile: github.com/jo-sh-varughese" /></picture></a>
 
-</div>
+<sub>Code released under the [MIT License](LICENSE). Plates set in STIX Two Text and STIX Two Math (SIL Open Font License), embedded as subsets.</sub>

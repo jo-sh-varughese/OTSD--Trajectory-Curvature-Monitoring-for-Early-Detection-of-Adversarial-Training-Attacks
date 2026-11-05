@@ -4,17 +4,25 @@ detector.py — EWMA sequential test that fuses curvature and spectral scores.
 Builds a stable baseline on warmup steps, then alerts when
 |z-score| > tau for n_conf consecutive steps.
 
-Bug note: Earlier versions mixed raw warmup scores with post-warmup z-scores
-in compute_auroc(), artificially depressing AUROC by ~0.5.
-Fixed: warmup steps are excluded from AUROC computation entirely.
+Bug note (fixed): earlier versions mixed raw warmup scores with post-warmup
+z-scores in compute_auroc(), artificially depressing AUROC by ~0.5. Fixed:
+warmup steps are excluded from AUROC computation entirely.
+
+Bug note (fixed): the EWMA baseline used to start from a hardcoded
+var=1.0 prior rather than being calibrated from real warmup data -- see
+_calibration.py's docstring for why this made a same-shaped bug silently
+break GradVarBaseline's alerting (perfect-looking AUROC, but z-scores that
+could never cross any real threshold). This detector's own curvature
+signal happened not to trigger that bug as badly (its natural scale is
+closer to O(1)), which is exactly why it went unnoticed for so long.
 """
 from __future__ import annotations
-import math
 from dataclasses import dataclass, field
 from typing import List, Optional
 
 from .trajectory import CurvatureStats
 from .spectral   import SpectralStats
+from ._calibration import CalibratedEWMA
 
 
 @dataclass
@@ -56,8 +64,8 @@ class OTSDDetector:
 
     def __init__(self, config: DetectorConfig | None = None):
         self.cfg     = config or DetectorConfig()
-        self._mu     = 0.0
-        self._var    = 1.0
+        self._ewma   = CalibratedEWMA(warmup_steps=self.cfg.warmup_steps,
+                                       decay=self.cfg.ewma_decay, eps=self.cfg.eps)
         self._n      = 0
         self._streak = 0
         self._history: List[DetectorState] = []
@@ -75,19 +83,9 @@ class OTSDDetector:
 
         lam   = self.cfg.fusion_lambda
         raw   = lam * c + (1 - lam) * s
-        in_wm = self._n < self.cfg.warmup_steps
-
-        # Update EWMA
-        if self._n == 0:
-            self._mu = raw
-        else:
-            rho       = self.cfg.ewma_decay
-            self._mu  = (1 - rho) * self._mu  + rho * raw
-            self._var = (1 - rho) * self._var + rho * (raw - self._mu) ** 2
         self._n += 1
 
-        z_norm   = (raw - self._mu) / (math.sqrt(max(self._var, 0)) + self.cfg.eps)
-        abs_z    = abs(z_norm)
+        abs_z, in_wm = self._ewma.update(raw)
 
         alerted = False
         if not in_wm:
@@ -149,5 +147,7 @@ class OTSDDetector:
         return list(self._history)
 
     def reset(self) -> None:
-        self._mu = 0.0; self._var = 1.0; self._n = 0; self._streak = 0
+        self._ewma = CalibratedEWMA(warmup_steps=self.cfg.warmup_steps,
+                                     decay=self.cfg.ewma_decay, eps=self.cfg.eps)
+        self._n = 0; self._streak = 0
         self._history.clear()

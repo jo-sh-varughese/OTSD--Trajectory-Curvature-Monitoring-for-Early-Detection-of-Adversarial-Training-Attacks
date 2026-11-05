@@ -9,10 +9,22 @@ Baselines:
     MahalanobisBaseline   — diagonal EWMA gradient Mahalanobis distance
     SpectralSigBaseline   — activation covariance spectral norm
     ActivAnomalyBaseline  — per-layer activation mean z-score
-    GradVarBaseline       — step-to-step gradient variance change  ← beats OTSD on MFT
+    GradVarBaseline       — step-to-step gradient variance change
+
+Calibration bug (fixed): the shared EWMA baseline used to initialize its
+variance to a hardcoded 1.0 rather than the actual scale of the warmup
+data. For a raw statistic whose natural scale is far below 1.0 (GradVar's
+step-to-step gradient variance is O(1e-4) to O(1e-8)), this prior barely
+decays within a short run, keeping every z-score near zero regardless of
+how much the raw signal actually moves. Checked directly: GradVarBaseline
+previously reported AUROC up to 1.0 on some attacks while its z-scores
+never once exceeded ~0.2 across the whole run -- i.e. it could never
+cross any realistic alert threshold and would never actually fire in a
+deployed detector, despite a "perfect" ranking-only metric. See
+src/monitor/_calibration.py for the fix (warmup-sample-calibrated
+variance) now shared by every detector in this codebase.
 """
 from __future__ import annotations
-import math
 from typing import List, Optional
 import collections
 
@@ -20,25 +32,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-
-# ── Shared EWMA utilities ──────────────────────────────────────────────────
-
-class _EWMA:
-    def __init__(self, decay: float = 0.10, eps: float = 1e-8):
-        self.d = decay; self.eps = eps
-        self.m = 0.0; self.v = 1.0; self.n = 0
-
-    def update(self, x: float) -> None:
-        x = float(x)
-        if self.n == 0:
-            self.m = x
-        else:
-            self.m = (1 - self.d) * self.m + self.d * x
-            self.v = (1 - self.d) * self.v + self.d * (x - self.m) ** 2
-        self.n += 1
-
-    def zscore(self, x: float) -> float:
-        return (float(x) - self.m) / max(math.sqrt(max(self.v, 0)) + self.eps, self.eps)
+from ..monitor._calibration import CalibratedEWMA
 
 
 class _BaselineBase:
@@ -46,18 +40,17 @@ class _BaselineBase:
         self._warmup    = warmup
         self._threshold = threshold
         self._confirm   = confirm
-        self._ewma      = _EWMA()
+        self._ewma      = CalibratedEWMA(warmup_steps=warmup)
         self._zscores: List[float] = []
         self._step      = 0
         self._streak    = 0
         self._alerts: List[int] = []
 
     def _record(self, raw: float) -> bool:
-        self._ewma.update(raw)
-        if self._step < self._warmup:
+        z, in_warmup = self._ewma.update(raw)
+        if in_warmup:
             self._step += 1
             return False
-        z = abs(self._ewma.zscore(raw))
         self._zscores.append(z)
         alerted = False
         if z > self._threshold:

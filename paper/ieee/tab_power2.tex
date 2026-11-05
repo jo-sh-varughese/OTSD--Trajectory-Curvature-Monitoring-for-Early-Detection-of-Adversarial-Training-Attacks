@@ -1,0 +1,19 @@
+\begin{tabular}{lccc|ccc|ccc}
+\toprule
+& \multicolumn{3}{c|}{CNN} & \multicolumn{3}{c|}{Transformer} & \multicolumn{3}{c}{MNIST} \\
+Detector & FA & Det. & AUROC & FA & Det. & AUROC & FA & Det. & AUROC \\
+\midrule
+\textbf{Calibrated innovation scan (ours)} & 1/120 & 69/180 & 0.75 & 5/120 & 119/180 & 0.78 & 1/90 & 91/180 & 0.80 \\
+Raw scan, no forecaster & 8/120 & 121/180 & 0.85 & 7/120 & 24/180 & 0.80 & 4/90 & 110/180 & 0.77 \\
+Raw CUSUM, no forecaster & 3/120 & 123/180 & 0.86 & 6/120 & 22/180 & 0.81 & 17/90 & 75/180 & 0.50 \\
+Innovation scan, plain log & 1/120 & 40/180 & 0.70 & 13/120 & 114/180 & 0.76 & 0/90 & 52/180 & 0.67 \\
+Innovation EWMA chart & 1/120 & 75/180 & 0.77 & 3/120 & 111/180 & 0.78 & 2/90 & 110/180 & 0.80 \\
+Innovation CUSUM chart & 3/120 & 78/180 & 0.78 & 3/120 & 113/180 & 0.77 & 5/90 & 115/180 & 0.81 \\
+Innovation scan, gradient norm & 2/120 & 50/180 & 0.61 & 10/120 & 106/180 & 0.77 & 0/90 & 37/180 & 0.62 \\
+SR e-detector on loss, calibrated & 1/120 & 2/180 & 0.48 & 7/120 & 56/180 & 0.73 & 1/90 & 65/180 & 0.72 \\
+SR e-detector on curvature, calibrated & 5/120 & 4/180 & 0.63 & 6/120 & 8/180 & 0.65 & 1/90 & 5/180 & 0.65 \\
+\midrule
+SR e-detector on loss, guaranteed threshold & 0/120 & 0/180 & -- & 0/120 & 0/180 & -- & 0/90 & 0/180 & -- \\
+SR e-detector on curvature, guaranteed threshold & 0/120 & 0/180 & -- & 4/120 & 7/180 & -- & 0/90 & 0/180 & -- \\
+\bottomrule
+\end{tabular}
