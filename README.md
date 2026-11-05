@@ -1,51 +1,27 @@
 <a href="paper/ieee/PID1013_CameraReady.pdf">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/plate-dark.svg" />
-  <img src="assets/plate-light.svg" width="100%" alt="Drift-Aware Anytime-Valid Monitoring of Training Integrity: the innovation e-detector, and calibrated detection from the training loss. Johan S. Varughese, Mar Baselios College of Engineering and Technology. IEEE ICICAIEECE 2027, paper 1013. Panel a: on a benign transformer run under a cosine schedule, the log curvature score drifts out of a fixed-null band fitted on warmup, so a fixed null alarms. Panel b: the innovation residual of the log training loss stays flat on a benign run and under gradient inversion, and jumps past the conformal threshold at attack onset under label poisoning and malicious fine-tuning. Panel c: any distribution-free e-process is bounded by 2 to the t, so reaching threshold 20 takes 5 steps and 6000 takes 10." />
-</picture>
+<img src="assets/plate.svg" width="100%" alt="Drift-Aware Anytime-Valid Monitoring of Training Integrity: the innovation e-detector, and calibrated detection from the training loss. Johan S. Varughese, Mar Baselios College of Engineering and Technology. IEEE ICICAIEECE 2027, paper 1013. Panel a: on a benign transformer run under a cosine schedule, the log curvature score drifts out of a fixed-null band fitted on warmup, so a fixed null alarms. Panel b: the innovation residual of the log training loss stays flat on a benign run and under gradient inversion, and jumps past the conformal threshold at attack onset under label poisoning and malicious fine-tuning. Panel c: any distribution-free e-process is bounded by 2 to the t, so reaching threshold 20 takes 5 steps and 6000 takes 10." />
 </a>
 
-<a href="paper/ieee/PID1013_CameraReady.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-paper-dark.svg" /><img src="assets/link-paper-light.svg" width="100%" alt="Paper: paper/ieee/PID1013_CameraReady.pdf" /></picture></a>
-<a href="results/FROZEN_DESIGN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-log-dark.svg" /><img src="assets/link-log-light.svg" width="100%" alt="Decision log: results/FROZEN_DESIGN.md" /></picture></a>
+<a href="paper/ieee/PID1013_CameraReady.pdf"><img src="assets/link-paper.svg" width="100%" alt="Paper: paper/ieee/PID1013_CameraReady.pdf" /></a>
+<a href="results/FROZEN_DESIGN.md"><img src="assets/link-log.svg" width="100%" alt="Decision log: results/FROZEN_DESIGN.md" /></a>
 
 <br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/highlights-dark.svg" />
-  <img src="assets/highlights-light.svg" width="100%" alt="Highlights. 0 of 1,600 synthetic null runs alarmed by the innovation detectors. 0 to 4 percent of benign training runs alarmed, against 80 to 100 percent for an ad hoc EWMA rule and a fixed-null e-process. 2 to the t is a ceiling on any distribution-free e-process. 66 percent of attacked transformer runs caught by the calibrated innovation scan at 4 percent false alarms; CNN 38 percent, MNIST 51 percent. 68 statistics on a pre-registered menu. 1 of 180 gradient-inversion runs detected." />
-</picture>
+<img src="assets/highlights.svg" width="100%" alt="Highlights. 0 of 1,600 synthetic null runs alarmed by the innovation detectors. 0 to 4 percent of benign training runs alarmed, against 80 to 100 percent for an ad hoc EWMA rule and a fixed-null e-process. 2 to the t is a ceiling on any distribution-free e-process. 66 percent of attacked transformer runs caught by the calibrated innovation scan at 4 percent false alarms; CNN 38 percent, MNIST 51 percent. 68 statistics on a pre-registered menu. 1 of 180 gradient-inversion runs detected." />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/abstract-dark.svg" />
-  <img src="assets/abstract-light.svg" width="100%" alt="1 Abstract. Monitors that watch a neural network while it trains raise an alarm when a statistic of the run crosses a threshold. When every alarm on a benign run counts as a false alarm, an ad hoc monitor and a correctly calibrated fixed-null e-process alarm on 80 to 100 percent of benign runs, because benign training is not stationary. The innovation e-detector tests the residual of a predictable forecaster rather than the score, is proved valid, and alarms on 0 to 4 percent of benign runs. A floor on detection delay that holds for every distribution-free e-process explains why guaranteed detectors detect almost nothing on the curvature score. A calibrated scan of the innovation residual of the training loss detects 38, 66 and 51 percent of attacked runs on a CNN, a transformer and MNIST at 1 to 4 percent false alarms, catches label poisoning and malicious fine-tuning, misses gradient inversion, and is matched or exceeded by simple calibrated charts on the same residual on two of three data sets." />
-</picture>
+<img src="assets/abstract.svg" width="100%" alt="1 Abstract. Monitors that watch a neural network while it trains raise an alarm when a statistic of the run crosses a threshold. When every alarm on a benign run counts as a false alarm, an ad hoc monitor and a correctly calibrated fixed-null e-process alarm on 80 to 100 percent of benign runs, because benign training is not stationary. The innovation e-detector tests the residual of a predictable forecaster rather than the score, is proved valid, and alarms on 0 to 4 percent of benign runs. A floor on detection delay that holds for every distribution-free e-process explains why guaranteed detectors detect almost nothing on the curvature score. A calibrated scan of the innovation residual of the training loss detects 38, 66 and 51 percent of attacked runs on a CNN, a transformer and MNIST at 1 to 4 percent false alarms, catches label poisoning and malicious fine-tuning, misses gradient inversion, and is matched or exceeded by simple calibrated charts on the same residual on two of three data sets." />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/method-dark.svg" />
-  <img src="assets/method-light.svg" width="100%" alt="2 Method, Figure 1. A log stream x_t (curvature score or offset training loss) is forecast by a quadratic fit to its last 20 values; the standardized innovation z_t is the clipped forecast residual over an inflated, floored MAD scale. The null is that z_t has conditional mean zero. Guaranteed branch: two-sided bets, a Shiryaev-Roberts sum, alarm at T over alpha equal to 6000, with P(alarm within T) at most alpha. Calibrated branch: the magnitude of z_t on the offset training loss, a split-conformal threshold q from benign reference runs, alarm when |z| exceeds q, with run-level false alarm at most alpha." />
-</picture>
+<img src="assets/method.svg" width="100%" alt="2 Method, Figure 1. A log stream x_t (curvature score or offset training loss) is forecast by a quadratic fit to its last 20 values; the standardized innovation z_t is the clipped forecast residual over an inflated, floored MAD scale. The null is that z_t has conditional mean zero. Guaranteed branch: two-sided bets, a Shiryaev-Roberts sum, alarm at T over alpha equal to 6000, with P(alarm within T) at most alpha. Calibrated branch: the magnitude of z_t on the offset training loss, a split-conformal threshold q from benign reference runs, alarm when |z| exceeds q, with run-level false alarm at most alpha." />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/falsealarms-dark.svg" />
-  <img src="assets/falsealarms-light.svg" width="100%" alt="3 Results, Figure 2. Benign runs with any alarm on the curvature score, with exact 95 percent intervals. Small CNN: ad hoc 120 of 120, fixed null 117 of 120, residual CUSUM 117 of 120, linear innovation 2 of 120, innovation e-process 0 of 120, innovation SR 0 of 120. Tiny transformer: 120, 120, 120, 114, 1 and 5 of 120. MNIST: 90, 72, 48, 0, 0 and 0 of 90. CIFAR-10 ResNet-18: 9, 9, 8, 1, 0 and 0 of 9." />
-</picture>
+<img src="assets/falsealarms.svg" width="100%" alt="3 Results, Figure 2. Benign runs with any alarm on the curvature score, with exact 95 percent intervals. Small CNN: ad hoc 120 of 120, fixed null 117 of 120, residual CUSUM 117 of 120, linear innovation 2 of 120, innovation e-process 0 of 120, innovation SR 0 of 120. Tiny transformer: 120, 120, 120, 114, 1 and 5 of 120. MNIST: 90, 72, 48, 0, 0 and 0 of 90. CIFAR-10 ResNet-18: 9, 9, 8, 1, 0 and 0 of 9." />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/table-dark.svg" />
-  <img src="assets/table-light.svg" width="100%" alt="Table 1. Calibrated detection on the training loss, held-out seeds, alpha 0.05. Calibrated innovation scan: CNN 1/120 false alarms, 69/180 detected, AUROC 0.75; transformer 5/120, 119/180, 0.78; MNIST 1/90, 91/180, 0.80. Raw CUSUM with no forecaster: CNN 3/120, 123/180; transformer 6/120, 22/180; MNIST 17/90, 75/180. Innovation EWMA chart: 75/180, 111/180, 110/180. Innovation CUSUM chart: 78/180, 113/180, 115/180. SR e-detectors at their guaranteed threshold detect 0 to 7 of 180. By attack, the scan detects label poisoning in 32, 60 and 30 of 60 runs, malicious fine-tuning in 37, 59 and 60 of 60, and gradient inversion in 0, 0 and 1 of 60." />
-</picture>
+<img src="assets/table.svg" width="100%" alt="Table 1. Calibrated detection on the training loss, held-out seeds, alpha 0.05. Calibrated innovation scan: CNN 1/120 false alarms, 69/180 detected, AUROC 0.75; transformer 5/120, 119/180, 0.78; MNIST 1/90, 91/180, 0.80. Raw CUSUM with no forecaster: CNN 3/120, 123/180; transformer 6/120, 22/180; MNIST 17/90, 75/180. Innovation EWMA chart: 75/180, 111/180, 110/180. Innovation CUSUM chart: 78/180, 113/180, 115/180. SR e-detectors at their guaranteed threshold detect 0 to 7 of 180. By attack, the scan detects label poisoning in 32, 60 and 30 of 60 runs, malicious fine-tuning in 37, 59 and 60 of 60, and gradient inversion in 0, 0 and 1 of 60." />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/limits-dark.svg" />
-  <img src="assets/limits-light.svg" width="100%" alt="4 Where it breaks. Attacks are simulated, non-adaptive and blatant; runs are 300 steps; MNIST is the only real data set for the loss; gradient inversion is invisible; the innovation null is not testable in general and conformal thresholds need exchangeable benign runs; simple charts on the same residual match or exceed the primary detector on two of three data sets. Errors made and caught: benign-schedule alarms once scored as detections; one-sided evidence with the wrong sign; a one-sided bound on a two-sided test; a ranking on ten seeds that reversed on fifty; an offset on the log of a near-zero loss." />
-</picture>
+<img src="assets/limits.svg" width="100%" alt="4 Where it breaks. Attacks are simulated, non-adaptive and blatant; runs are 300 steps; MNIST is the only real data set for the loss; gradient inversion is invisible; the innovation null is not testable in general and conformal thresholds need exchangeable benign runs; simple charts on the same residual match or exceed the primary detector on two of three data sets. Errors made and caught: benign-schedule alarms once scored as detections; one-sided evidence with the wrong sign; a one-sided bound on a two-sided test; a ranking on ten seeds that reversed on fifty; an offset on the log of a near-zero loss." />
 
 <br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/head-quickstart-dark.svg" />
-  <img src="assets/head-quickstart-light.svg" width="100%" alt="5 Quick start" />
-</picture>
+<img src="assets/head-quickstart.svg" width="100%" alt="5 Quick start" />
 
 Python 3.10 or newer. Everything runs on a CPU.
 
@@ -94,10 +70,7 @@ On the transformer calibration streams in `streams_m/cal_tf.npz` this gives q = 
 
 <br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/head-reproduce-dark.svg" />
-  <img src="assets/head-reproduce-light.svg" width="100%" alt="6 Reproduce the paper" />
-</picture>
+<img src="assets/head-reproduce.svg" width="100%" alt="6 Reproduce the paper" />
 
 The recorded streams are in the repository, so steps 2 to 4 run without retraining anything. Seed sets are listed in [`results/FROZEN_DESIGN.md`](results/FROZEN_DESIGN.md); no evaluation seed entered any design choice.
 
@@ -127,10 +100,7 @@ On Windows, every script that starts a process pool already guards its entry poi
 
 <br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/head-repository-dark.svg" />
-  <img src="assets/head-repository-light.svg" width="100%" alt="7 Repository" />
-</picture>
+<img src="assets/head-repository.svg" width="100%" alt="7 Repository" />
 
 | Path | What it holds |
 | :--- | :--- |
@@ -150,10 +120,7 @@ This repository began as OTSD, a trajectory-curvature monitor. The curvature sco
 
 <br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/head-cite-dark.svg" />
-  <img src="assets/head-cite-light.svg" width="100%" alt="8 Citation" />
-</picture>
+<img src="assets/head-cite.svg" width="100%" alt="8 Citation" />
 
 ```bibtex
 @inproceedings{varughese2027driftaware,
@@ -171,8 +138,8 @@ This repository began as OTSD, a trajectory-curvature monitor. The curvature sco
 
 <br/>
 
-<a href="mailto:johan.varughesee@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-mail-dark.svg" /><img src="assets/link-mail-light.svg" width="100%" alt="Email: johan.varughesee@gmail.com" /></picture></a>
-<a href="https://orcid.org/0009-0008-7393-6228"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-orcid-dark.svg" /><img src="assets/link-orcid-light.svg" width="100%" alt="ORCID: 0009-0008-7393-6228" /></picture></a>
-<a href="https://github.com/jo-sh-varughese"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-profile-dark.svg" /><img src="assets/link-profile-light.svg" width="100%" alt="Author profile: github.com/jo-sh-varughese" /></picture></a>
+<a href="mailto:johan.varughesee@gmail.com"><img src="assets/link-mail.svg" width="100%" alt="Email: johan.varughesee@gmail.com" /></a>
+<a href="https://orcid.org/0009-0008-7393-6228"><img src="assets/link-orcid.svg" width="100%" alt="ORCID: 0009-0008-7393-6228" /></a>
+<a href="https://github.com/jo-sh-varughese"><img src="assets/link-profile.svg" width="100%" alt="Author profile: github.com/jo-sh-varughese" /></a>
 
 <sub>Code released under the [MIT License](LICENSE). Plates set in STIX Two Text and STIX Two Math (SIL Open Font License), embedded as subsets.</sub>

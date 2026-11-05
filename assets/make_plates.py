@@ -1,4 +1,4 @@
-"""make_plates.py -- build the README plates (assets/*-light.svg, assets/*-dark.svg) from the repository's own results.
+"""make_plates.py -- build the README plates (assets/*.svg, white cards) from the repository's own results.
 
 Every number on a plate is read from results/*.json, paper/ieee/numbers.tex or the recorded streams; nothing is typed by hand.
 Text is set in STIX Two Text (STIX Two Math for symbols), subset per plate and embedded as WOFF2, so the plates render the
@@ -31,12 +31,11 @@ ASSETS = os.path.join(ROOT, "assets")
 FONTS = os.path.join(ASSETS, ".fonts")
 W = 1000
 
-THEMES = {
-    "light": dict(ink="#23224A", muted="#66648C", accent="#7A3D12", accent2="#B0672E", blue="#4B5AA0",
-                  rule="#CBC9DD", faint="#F4F3F9", tint="#F3E6EC", soft="#E6E5F1", bg="#FFFFFF"),
-    "dark": dict(ink="#E7E6F6", muted="#A3A1C6", accent="#D9975E", accent2="#E8B98A", blue="#8E9BE2",
-                 rule="#4A4870", faint="#1F1D38", tint="#3B3150", soft="#2E2B4C", bg="#0D1117"),
-}
+# One palette on a solid white card: GitHub chooses <picture> variants from the browser's colour preference rather
+# than its own appearance setting, so theme-switching plates break when the two differ. A card reads the same on both.
+COLS = dict(ink="#23224A", muted="#66648C", accent="#7A3D12", accent2="#B0672E", blue="#4B5AA0",
+            rule="#CBC9DD", faint="#F4F3F9", tint="#F3E6EC", soft="#E6E5F1")
+CARD = dict(fill="#FFFFFF", stroke="#E3E2EE", pad=26, rx=16)
 
 # ----------------------------------------------------------------------------- fonts
 FONT_SRC = {
@@ -110,8 +109,9 @@ def wrap(s, cls, size, maxw):
 
 # ----------------------------------------------------------------------------- svg builder
 class Plate:
-    def __init__(self, name, h, title):
+    def __init__(self, name, h, title, pad=None):
         self.name, self.h, self.title = name, h, title
+        self.pad = CARD["pad"] if pad is None else pad
         self.el = []
         self.used = {c: set() for c in FONT_SRC}
 
@@ -248,17 +248,17 @@ class Plate:
     def save(self):
         css = self._font_css()
         body = "\n".join(self.el)
-        for theme, cols in THEMES.items():
-            out = body
-            for k, v in cols.items():
-                out = out.replace(f"@{k}@", v)
-            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {self.h}" width="{W}" height="{self.h}" '
-                   f'role="img"><title>{escape(self.title)}</title><defs><style>{css}</style></defs>\n'
-                   # opaque background: GitHub picks the variant from the browser's colour preference, not its own
-                   # appearance setting, so a plate must stay readable on either page colour
-                   f'<rect width="{W}" height="{self.h}" fill="{cols["bg"]}"/>\n{out}\n</svg>\n')
-            with open(os.path.join(ASSETS, f"{self.name}-{theme}.svg"), "w", encoding="utf-8") as fh:
-                fh.write(svg)
+        for k, v in COLS.items():
+            body = body.replace(f"@{k}@", v)
+        px, py = CARD["pad"], self.pad                 # same side margins on every card, so text columns line up
+        cw, ch = W + 2 * px, self.h + 2 * py
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {cw} {ch}" width="{cw}" height="{ch}" '
+               f'role="img"><title>{escape(self.title)}</title><defs><style>{css}</style></defs>\n'
+               f'<rect x="0.75" y="0.75" width="{cw - 1.5}" height="{ch - 1.5}" rx="{CARD["rx"]}" '
+               f'fill="{CARD["fill"]}" stroke="{CARD["stroke"]}" stroke-width="1.5"/>\n'
+               f'<g transform="translate({px},{py})">\n{body}\n</g>\n</svg>\n')
+        with open(os.path.join(ASSETS, f"{self.name}.svg"), "w", encoding="utf-8") as fh:
+            fh.write(svg)
         print(f"{self.name}: {len(body) // 1024} KB body")
 
 
@@ -791,7 +791,7 @@ def plate_head(name, num, title, sub):
 
 
 def plate_link(name, label, value, title):
-    p = Plate(name, 38, title)
+    p = Plate(name, 38, title, pad=8)
     p.text(6, 26, label, "i", 18.5, "accent")
     p.rich(170, 26, [("r", "ink", value)], 19)
     p.raw(f'<line x1="170" y1="31" x2="{170 + measure(value, "r", 19):.1f}" y2="31" stroke="@ink@" stroke-width="0.8"/>')
