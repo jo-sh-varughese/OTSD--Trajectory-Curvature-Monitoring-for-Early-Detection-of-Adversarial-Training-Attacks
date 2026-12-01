@@ -5,6 +5,8 @@
 <a href="paper/ieee/PID1013_CameraReady.pdf"><img src="assets/link-paper.svg" width="100%" alt="Paper: paper/ieee/PID1013_CameraReady.pdf" /></a>
 <a href="results/FROZEN_DESIGN.md"><img src="assets/link-log.svg" width="100%" alt="Decision log: results/FROZEN_DESIGN.md" /></a>
 
+> **Copyright notice.** The paper in `paper/ieee/` is the accepted version of a paper accepted for publication in the 2027 International Conference on Intelligent Computing and AI Applications in Electrical, Electronics, and Computer Engineering (ICICAIEECE); the final published version will be available on IEEE Xplore. © 2027 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works. The code and results in this repository are covered by the repository's `LICENSE`.
+
 <br/>
 
 <img src="assets/highlights.svg" width="100%" alt="Highlights. 0 of 1,600 synthetic null runs alarmed by the innovation detectors. 0 to 4 percent of benign training runs alarmed, against 80 to 100 percent for an ad hoc EWMA rule and a fixed-null e-process. 2 to the t is a ceiling on any distribution-free e-process. 66 percent of attacked transformer runs caught by the calibrated innovation scan at 4 percent false alarms; CNN 38 percent, MNIST 51 percent. 68 statistics on a pre-registered menu. 1 of 180 gradient-inversion runs detected." />
